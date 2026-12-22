@@ -1,0 +1,15 @@
+/dist
+/node_modules
+/coverage
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+/uploads/*
+!/uploads/.gitkeep
+.vscode/*
+!.vscode/settings.json
+/client/dist
+/client/node_modules

@@ -1,0 +1,199 @@
+# DevKorea API: example operations
+# Paste into http://localhost:3010/graphql
+# For protected operations, add this header in the Playground (bottom-left "HTTP HEADERS"):
+#   { "Authorization": "Bearer <accessToken from signup or login>" }
+
+# 1. Sign up as a developer
+mutation SignupDeveloper {
+  signup(input: { memberNick: "aziz_dev2", memberPassword: "secret123", memberPhone: "010-1111-2222", memberType: DEVELOPER }) {
+    _id
+    memberNick
+    accessToken
+  }
+}
+
+# 2. Sign up as a company
+mutation SignupCompany {
+  signup(input: { memberNick: "acme_korea", memberPassword: "secret123", memberPhone: "010-3333-4444", memberType: COMPANY, companyName: "Acme Korea" }) {
+    _id
+    accessToken
+  }
+}
+
+# 3. Log in
+mutation Login {
+  login(input: { memberNick: "aziz_dev2", memberPassword: "secret123" }) {
+    _id
+    memberType
+    accessToken
+  }
+}
+
+# 4. Developer: complete the profile
+mutation UpdateProfile {
+  updateMember(input: {
+    memberTitle: "Backend Developer"
+    memberSkills: [NESTJS, NODEJS, MONGODB, TYPESCRIPT]
+    memberExperience: 2
+    memberKoreanLevel: BASIC
+    memberNeedsVisa: true
+    memberOpenToWork: true
+    memberLocation: SEOUL
+    memberGithub: "https://github.com/Pulatjon97"
+  }) {
+    _id
+    memberTitle
+    memberSkills
+  }
+}
+
+# 5. Company: post a job
+mutation CreateJob {
+  createJob(input: {
+    jobType: FULL_TIME
+    jobCategory: BACKEND
+    jobLevel: JUNIOR
+    jobLocation: SEOUL
+    jobWorkMode: HYBRID
+    jobTitle: "Junior NestJS Backend Engineer"
+    jobDesc: "Build GraphQL APIs with NestJS and MongoDB. English-speaking team, Korean is a plus."
+    jobSkills: [NESTJS, MONGODB, TYPESCRIPT]
+    jobBenefits: ["E-7 visa sponsorship", "Relocation support", "Korean classes"]
+    jobSalaryMin: 40
+    jobSalaryMax: 55
+    jobExperienceMin: 1
+    jobKoreanLevel: NONE
+    jobVisaSponsor: true
+  }) {
+    _id
+    jobTitle
+    jobStatus
+  }
+}
+
+# 6. Search jobs (no login needed; with a token you also get meLiked and meApplied)
+query SearchJobs {
+  getJobs(input: {
+    page: 1
+    limit: 10
+    sort: "createdAt"
+    direction: DESC
+    search: { skillList: [NESTJS], visaSponsor: true, myKoreanLevel: BASIC, myExperience: 2, salaryRange: { start: 40, end: 70 } }
+  }) {
+    list {
+      _id
+      jobTitle
+      jobLocation
+      jobWorkMode
+      jobSalaryMin
+      jobSalaryMax
+      jobKoreanLevel
+      jobVisaSponsor
+      memberData { companyName memberImage }
+      meLiked { myFavorite }
+      meApplied
+    }
+    metaCounter { total }
+  }
+}
+
+# 7. One job (counts a view when logged in)
+query GetJob {
+  getJob(jobId: "<jobId>") {
+    _id
+    jobTitle
+    jobDesc
+    jobSkills
+    jobBenefits
+    jobViews
+    jobLikes
+    jobApplications
+    memberData { companyName companySize companyWebsite }
+  }
+}
+
+# 8. Save / unsave a job
+mutation SaveJob {
+  likeTargetJob(jobId: "<jobId>") {
+    jobLikes
+    meLiked { myFavorite }
+  }
+}
+
+# 9. Developer: apply
+mutation Apply {
+  applyToJob(input: { jobId: "<jobId>", coverLetter: "I have built NestJS + MongoDB APIs and would love to join your team.", resumeUrl: "https://example.com/resume.pdf" }) {
+    _id
+    applicationStatus
+  }
+}
+
+# 10. Company: review applications for a job
+query CompanyApplications {
+  getCompanyApplications(input: { page: 1, limit: 20, search: { jobId: "<jobId>", applicationStatus: SUBMITTED } }) {
+    list {
+      _id
+      applicationStatus
+      coverLetter
+      memberData { memberNick memberTitle memberSkills memberKoreanLevel memberNeedsVisa memberGithub }
+    }
+    metaCounter { total }
+  }
+}
+
+# 11. Company: move an application forward
+mutation MoveApplication {
+  updateApplicationStatus(input: { _id: "<applicationId>", applicationStatus: REVIEWING, companyNote: "Strong NestJS skills" }) {
+    _id
+    applicationStatus
+  }
+}
+
+# 12. Company dashboard
+query Stats {
+  getApplicationStats {
+    applicationStatus
+    count
+  }
+}
+
+# 13. Developer: my applications
+query MyApplications {
+  getMyApplications(input: { page: 1, limit: 10, search: {} }) {
+    list {
+      applicationStatus
+      jobData { jobTitle }
+      companyData { companyName }
+    }
+  }
+}
+
+# 14. Notifications
+query Notifications {
+  getNotifications(input: { page: 1, limit: 10, search: { notificationStatus: WAIT } }) {
+    unreadCount
+    list { notificationType notificationTitle createdAt authorData { memberNick } }
+  }
+}
+
+# 15. Community
+mutation Post {
+  createBoardArticle(input: { articleCategory: LIFE_IN_KOREA, articleTitle: "E-7 visa tips", articleContent: "Which documents did immigration ask you for?" }) {
+    _id
+  }
+}
+
+query Posts {
+  getBoardArticles(input: { page: 1, limit: 10, search: { articleCategory: LIFE_IN_KOREA } }) {
+    list { _id articleTitle articleLikes articleComments memberData { memberNick } }
+    metaCounter { total }
+  }
+}
+
+# 16. Talent search (companies looking for developers)
+query Developers {
+  getDevelopers(input: { page: 1, limit: 10, search: { skillList: [REACT, NEXTJS], openToWork: true, experienceMin: 2 } }) {
+    list { _id memberNick memberTitle memberSkills memberExperience memberKoreanLevel }
+    metaCounter { total }
+  }
+}

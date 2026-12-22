@@ -1,0 +1,125 @@
+export type MemberType = 'DEVELOPER' | 'COMPANY' | 'ADMIN';
+export type KoreanLevel = 'NONE' | 'BASIC' | 'CONVERSATIONAL' | 'BUSINESS' | 'NATIVE';
+export type JobStatus = 'ACTIVE' | 'CLOSED' | 'DELETE';
+export type ApplicationStatus = 'SUBMITTED' | 'REVIEWING' | 'INTERVIEW' | 'OFFER' | 'HIRED' | 'REJECTED' | 'WITHDRAWN';
+
+export interface Member {
+	_id: string;
+	memberType: MemberType;
+	memberStatus?: string;
+	memberNick: string;
+	memberPhone?: string | null;
+	memberEmail?: string | null;
+	memberFullName?: string | null;
+	memberImage?: string | null;
+	memberDesc?: string | null;
+	memberLocation?: string | null;
+	memberTitle?: string | null;
+	memberSkills?: string[] | null;
+	memberExperience?: number | null;
+	memberKoreanLevel?: KoreanLevel | null;
+	memberOpenToWork?: boolean | null;
+	memberNeedsVisa?: boolean | null;
+	memberGithub?: string | null;
+	memberPortfolio?: string | null;
+	companyName?: string | null;
+	companySize?: string | null;
+	companyWebsite?: string | null;
+	companyIndustry?: string | null;
+	memberJobs?: number;
+	memberArticles?: number;
+	memberFollowers?: number;
+	memberFollowings?: number;
+	memberLikes?: number;
+	memberViews?: number;
+	createdAt?: string;
+	accessToken?: string | null;
+	meLiked?: { myFavorite: boolean }[] | null;
+	meFollowed?: { myFollowing: boolean }[] | null;
+}
+
+export interface Job {
+	_id: string;
+	jobStatus: JobStatus;
+	jobType: string;
+	jobCategory: string;
+	jobLevel: string;
+	jobLocation: string;
+	jobWorkMode: string;
+	jobTitle: string;
+	jobDesc: string;
+	jobAddress?: string | null;
+	jobSkills: string[];
+	jobBenefits: string[];
+	jobSalaryMin: number;
+	jobSalaryMax: number;
+	jobExperienceMin: number;
+	jobKoreanLevel: KoreanLevel;
+	jobVisaSponsor: boolean;
+	jobDeadline?: string | null;
+	jobViews: number;
+	jobLikes: number;
+	jobComments: number;
+	jobApplications: number;
+	memberId: string;
+	createdAt: string;
+	memberData?: Member | null;
+	meLiked?: { myFavorite: boolean }[] | null;
+	meApplied?: boolean | null;
+}
+
+export interface Application {
+	_id: string;
+	applicationStatus: ApplicationStatus;
+	coverLetter: string;
+	resumeUrl?: string | null;
+	companyNote?: string | null;
+	jobId: string;
+	createdAt: string;
+	updatedAt: string;
+	jobData?: Job | null;
+	memberData?: Member | null;
+	companyData?: Member | null;
+}
+
+export interface BoardArticle {
+	_id: string;
+	articleCategory: string;
+	articleTitle: string;
+	articleContent: string;
+	articleViews: number;
+	articleLikes: number;
+	articleComments: number;
+	memberId: string;
+	createdAt: string;
+	memberData?: Member | null;
+	meLiked?: { myFavorite: boolean }[] | null;
+}
+
+export interface Comment {
+	_id: string;
+	commentContent: string;
+	memberId: string;
+	createdAt: string;
+	memberData?: Member | null;
+}
+
+export interface Notification {
+	_id: string;
+	notificationType: string;
+	notificationStatus: 'WAIT' | 'READ';
+	notificationTitle: string;
+	notificationDesc?: string | null;
+	jobId?: string | null;
+	articleId?: string | null;
+	applicationId?: string | null;
+	createdAt: string;
+	authorData?: Member | null;
+}
+
+export interface Paged<T> {
+	list: T[];
+	metaCounter: { total: number }[] | null;
+}
+
+export const totalOf = (page?: Paged<unknown> | null) => page?.metaCounter?.[0]?.total ?? 0;

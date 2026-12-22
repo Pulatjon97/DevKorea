@@ -1,0 +1,907 @@
+input AdminArticleSearch {
+  articleCategory: BoardArticleCategory
+  articleStatus: BoardArticleStatus
+}
+
+input AdminJobSearch {
+  jobStatus: JobStatus
+  locationList: [JobLocation!]
+}
+
+input AllBoardArticlesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: AdminArticleSearch!
+  sort: String
+}
+
+input AllJobsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: AdminJobSearch!
+  sort: String
+}
+
+type Application {
+  _id: String!
+  applicationStatus: ApplicationStatus!
+
+  """The company"""
+  companyData: Member
+  companyId: String!
+
+  """Private note; only the company sees it"""
+  companyNote: String
+  coverLetter: String!
+  createdAt: DateTime!
+  jobData: Job
+  jobId: String!
+
+  """The applicant"""
+  memberData: Member
+  memberId: String!
+  resumeUrl: String
+  updatedAt: DateTime!
+}
+
+input ApplicationInput {
+  coverLetter: String!
+  jobId: String!
+  resumeUrl: String
+}
+
+type ApplicationStat {
+  applicationStatus: ApplicationStatus!
+  count: Float!
+}
+
+enum ApplicationStatus {
+  HIRED
+  INTERVIEW
+  OFFER
+  REJECTED
+  REVIEWING
+  SUBMITTED
+  WITHDRAWN
+}
+
+input ApplicationStatusUpdate {
+  _id: String!
+  applicationStatus: ApplicationStatus!
+  companyNote: String
+}
+
+type Applications {
+  list: [Application!]!
+  metaCounter: [TotalCounter!]
+}
+
+input ArticleSearch {
+  articleCategory: BoardArticleCategory
+  memberId: String
+  text: String
+}
+
+type BatchResult {
+  closedJobs: Int!
+  finishedAt: DateTime!
+  rankedJobs: Int!
+  rankedMembers: Int!
+}
+
+type BoardArticle {
+  _id: String!
+  articleCategory: BoardArticleCategory!
+  articleComments: Int!
+  articleContent: String!
+  articleImage: String
+  articleLikes: Int!
+  articleStatus: BoardArticleStatus!
+  articleTitle: String!
+  articleViews: Int!
+  createdAt: DateTime!
+  meLiked: [MeLiked!]
+  memberData: Member
+  memberId: String!
+  updatedAt: DateTime!
+}
+
+enum BoardArticleCategory {
+  CAREER
+  FREE
+  LIFE_IN_KOREA
+  NEWS
+  QNA
+}
+
+input BoardArticleInput {
+  articleCategory: BoardArticleCategory!
+  articleContent: String!
+  articleImage: String
+  articleTitle: String!
+}
+
+enum BoardArticleStatus {
+  ACTIVE
+  DELETE
+}
+
+input BoardArticleUpdate {
+  _id: String!
+  articleCategory: BoardArticleCategory
+  articleContent: String
+  articleImage: String
+  articleStatus: BoardArticleStatus
+  articleTitle: String
+}
+
+type BoardArticles {
+  list: [BoardArticle!]!
+  metaCounter: [TotalCounter!]
+}
+
+input BoardArticlesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: ArticleSearch!
+  sort: String
+}
+
+type Comment {
+  _id: String!
+  commentContent: String!
+  commentGroup: CommentGroup!
+  commentRefId: String!
+  commentStatus: CommentStatus!
+  createdAt: DateTime!
+  memberData: Member
+  memberId: String!
+  updatedAt: DateTime!
+}
+
+enum CommentGroup {
+  ARTICLE
+  JOB
+  MEMBER
+}
+
+input CommentInput {
+  commentContent: String!
+  commentGroup: CommentGroup!
+  commentRefId: String!
+}
+
+input CommentSearch {
+  commentRefId: String!
+}
+
+enum CommentStatus {
+  ACTIVE
+  DELETE
+}
+
+input CommentUpdate {
+  _id: String!
+  commentContent: String
+  commentStatus: CommentStatus
+}
+
+type Comments {
+  list: [Comment!]!
+  metaCounter: [TotalCounter!]
+}
+
+input CommentsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: CommentSearch!
+  sort: String
+}
+
+input CompaniesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: CompanySearch!
+  sort: String
+}
+
+input CompanyApplicationSearch {
+  applicationStatus: ApplicationStatus
+
+  """Only applications to this job"""
+  jobId: String
+}
+
+input CompanyApplicationsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: CompanyApplicationSearch!
+  sort: String
+}
+
+input CompanyJobSearch {
+  jobStatus: JobStatus
+}
+
+input CompanyJobsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: CompanyJobSearch!
+  sort: String
+}
+
+input CompanySearch {
+  locationList: [JobLocation!]
+  sizeList: [CompanySize!]
+  text: String
+}
+
+enum CompanySize {
+  ENTERPRISE
+  LARGE
+  MEDIUM
+  SMALL
+  STARTUP
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+input DeveloperSearch {
+  experienceMin: Int
+  koreanLevelList: [KoreanLevel!]
+  locationList: [JobLocation!]
+  openToWork: Boolean
+  skillList: [TechStack!]
+  text: String
+}
+
+input DevelopersInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: DeveloperSearch!
+  sort: String
+}
+
+enum Direction {
+  ASC
+  DESC
+}
+
+input FollowInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: FollowSearch!
+}
+
+input FollowSearch {
+  followerId: String
+  followingId: String
+}
+
+type Follower {
+  _id: String!
+  createdAt: DateTime!
+  followerData: Member
+  followerId: String!
+  followingId: String!
+  meFollowed: [MeFollowed!]
+  meLiked: [MeLiked!]
+  updatedAt: DateTime!
+}
+
+type Followers {
+  list: [Follower!]!
+  metaCounter: [TotalCounter!]
+}
+
+type Following {
+  _id: String!
+  createdAt: DateTime!
+  followerId: String!
+  followingData: Member
+  followingId: String!
+  meFollowed: [MeFollowed!]
+  meLiked: [MeLiked!]
+  updatedAt: DateTime!
+}
+
+type Followings {
+  list: [Following!]!
+  metaCounter: [TotalCounter!]
+}
+
+type Health {
+  service: String!
+  status: String!
+  time: DateTime!
+}
+
+type Job {
+  _id: String!
+  closedAt: DateTime
+  createdAt: DateTime!
+  deletedAt: DateTime
+  jobAddress: String
+  jobApplications: Int!
+  jobBenefits: [String!]!
+  jobCategory: JobCategory!
+  jobComments: Int!
+  jobDeadline: DateTime
+  jobDesc: String!
+  jobExperienceMin: Int!
+  jobKoreanLevel: KoreanLevel!
+  jobLevel: JobLevel!
+  jobLikes: Int!
+  jobLocation: JobLocation!
+  jobRank: Int!
+
+  """Annual salary, million KRW"""
+  jobSalaryMax: Int!
+
+  """Annual salary, million KRW"""
+  jobSalaryMin: Int!
+  jobSkills: [TechStack!]!
+  jobStatus: JobStatus!
+  jobTitle: String!
+  jobType: JobType!
+  jobViews: Int!
+  jobVisaSponsor: Boolean!
+  jobWorkMode: WorkMode!
+
+  """True when the logged-in developer already applied"""
+  meApplied: Boolean
+
+  """Not empty when the logged-in member saved this job"""
+  meLiked: [MeLiked!]
+
+  """The company that posted the job"""
+  memberData: Member
+  memberId: String!
+  updatedAt: DateTime!
+}
+
+enum JobCategory {
+  AI_ML
+  BACKEND
+  DATA
+  DEVOPS
+  EMBEDDED
+  FRONTEND
+  FULLSTACK
+  GAME
+  MOBILE
+  QA
+  SECURITY
+}
+
+input JobInput {
+  jobAddress: String
+  jobBenefits: [String!]
+  jobCategory: JobCategory!
+  jobDeadline: DateTime
+  jobDesc: String!
+  jobExperienceMin: Int
+  jobKoreanLevel: KoreanLevel
+  jobLevel: JobLevel!
+  jobLocation: JobLocation!
+
+  """Annual salary, million KRW"""
+  jobSalaryMax: Int!
+
+  """Annual salary, million KRW"""
+  jobSalaryMin: Int!
+  jobSkills: [TechStack!]!
+  jobTitle: String!
+  jobType: JobType!
+  jobVisaSponsor: Boolean
+  jobWorkMode: WorkMode
+}
+
+enum JobLevel {
+  INTERN
+  JUNIOR
+  LEAD
+  MIDDLE
+  SENIOR
+}
+
+enum JobLocation {
+  BUSAN
+  DAEGU
+  DAEJEON
+  GWANGJU
+  INCHEON
+  JEJU
+  OTHER
+  PANGYO
+  SEOUL
+  SUWON
+  ULSAN
+}
+
+input JobSearch {
+  categoryList: [JobCategory!]
+  levelList: [JobLevel!]
+  locationList: [JobLocation!]
+
+  """Only jobs of this company"""
+  memberId: String
+
+  """My years of experience: hides jobs that need more"""
+  myExperience: Int
+
+  """My Korean level: hides jobs that need a higher level"""
+  myKoreanLevel: KoreanLevel
+
+  """Jobs whose salary range overlaps this one"""
+  salaryRange: SalaryRange
+
+  """Jobs that use at least one of these"""
+  skillList: [TechStack!]
+
+  """Searches the job title"""
+  text: String
+  typeList: [JobType!]
+
+  """Only jobs that sponsor E-7 visas"""
+  visaSponsor: Boolean
+  workModeList: [WorkMode!]
+}
+
+enum JobStatus {
+  ACTIVE
+  CLOSED
+  DELETE
+}
+
+enum JobType {
+  CONTRACT
+  FULL_TIME
+  INTERNSHIP
+  PART_TIME
+}
+
+input JobUpdate {
+  _id: String!
+  jobAddress: String
+  jobBenefits: [String!]
+  jobCategory: JobCategory
+  jobDeadline: DateTime
+  jobDesc: String
+  jobExperienceMin: Int
+  jobKoreanLevel: KoreanLevel
+  jobLevel: JobLevel
+  jobLocation: JobLocation
+  jobSalaryMax: Int
+  jobSalaryMin: Int
+  jobSkills: [TechStack!]
+
+  """CLOSED to stop applications, DELETE to remove"""
+  jobStatus: JobStatus
+  jobTitle: String
+  jobType: JobType
+  jobVisaSponsor: Boolean
+  jobWorkMode: WorkMode
+}
+
+type Jobs {
+  list: [Job!]!
+  metaCounter: [TotalCounter!]
+}
+
+input JobsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: JobSearch!
+  sort: String
+}
+
+enum KoreanLevel {
+  BASIC
+  BUSINESS
+  CONVERSATIONAL
+  NATIVE
+  NONE
+}
+
+input LoginInput {
+  memberNick: String!
+  memberPassword: String!
+}
+
+type MeFollowed {
+  followerId: String!
+  followingId: String!
+  myFollowing: Boolean!
+}
+
+type MeLiked {
+  likeRefId: String!
+  memberId: String!
+  myFavorite: Boolean!
+}
+
+type Member {
+  _id: String!
+  accessToken: String
+  companyIndustry: String
+  companyName: String
+  companySize: CompanySize
+  companyWebsite: String
+  createdAt: DateTime!
+  deletedAt: DateTime
+  meFollowed: [MeFollowed!]
+  meLiked: [MeLiked!]
+  memberArticles: Int!
+  memberAuthType: MemberAuthType!
+  memberBlocks: Int!
+  memberComments: Int!
+  memberDesc: String
+  memberEmail: String
+  memberExperience: Int
+  memberFollowers: Int!
+  memberFollowings: Int!
+  memberFullName: String
+  memberGithub: String
+  memberImage: String
+  memberJobs: Int!
+  memberKoreanLevel: KoreanLevel
+  memberLikes: Int!
+  memberLocation: JobLocation
+  memberNeedsVisa: Boolean
+  memberNick: String!
+  memberOpenToWork: Boolean
+
+  """Only visible to the member themself and admins"""
+  memberPhone: String
+  memberPoints: Int!
+  memberPortfolio: String
+  memberRank: Int!
+  memberSkills: [TechStack!]
+  memberStatus: MemberStatus!
+  memberTitle: String
+  memberType: MemberType!
+  memberViews: Int!
+  memberWarnings: Int!
+  updatedAt: DateTime!
+}
+
+enum MemberAuthType {
+  EMAIL
+  PHONE
+}
+
+input MemberInput {
+  companyName: String
+  memberAuthType: MemberAuthType
+  memberNick: String!
+  memberPassword: String!
+  memberPhone: String!
+  memberType: MemberType
+}
+
+input MemberSearch {
+  memberStatus: MemberStatus
+  memberType: MemberType
+  text: String
+}
+
+enum MemberStatus {
+  ACTIVE
+  BLOCK
+  DELETE
+}
+
+enum MemberType {
+  ADMIN
+  COMPANY
+  DEVELOPER
+}
+
+input MemberUpdate {
+  companyIndustry: String
+  companyName: String
+  companySize: CompanySize
+  companyWebsite: String
+  memberDesc: String
+  memberEmail: String
+  memberExperience: Int
+  memberFullName: String
+  memberGithub: String
+  memberImage: String
+  memberKoreanLevel: KoreanLevel
+  memberLocation: JobLocation
+  memberNeedsVisa: Boolean
+  memberNick: String
+  memberOpenToWork: Boolean
+  memberPhone: String
+  memberPortfolio: String
+  memberSkills: [TechStack!]
+  memberTitle: String
+}
+
+input MemberUpdateByAdmin {
+  _id: String!
+  memberStatus: MemberStatus
+  memberType: MemberType
+}
+
+type Members {
+  list: [Member!]!
+  metaCounter: [TotalCounter!]
+}
+
+input MembersInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: MemberSearch!
+  sort: String
+}
+
+type Mutation {
+  applyToJob(input: ApplicationInput!): Application!
+  createBoardArticle(input: BoardArticleInput!): BoardArticle!
+  createComment(input: CommentInput!): Comment!
+  createJob(input: JobInput!): Job!
+  createNotice(input: NoticeInput!): Notice!
+  imageUploader(file: Upload!, target: String!): String!
+  imagesUploader(files: [Upload!]!, target: String!): [String!]!
+  likeTargetBoardArticle(articleId: String!): BoardArticle!
+  likeTargetJob(jobId: String!): Job!
+  likeTargetMember(memberId: String!): Member!
+  login(input: LoginInput!): Member!
+  markAllNotificationsRead: Int!
+  markNotificationRead(notificationId: String!): Notification!
+  removeBoardArticleByAdmin(articleId: String!): BoardArticle!
+  removeCommentByAdmin(commentId: String!): Comment!
+  removeJobByAdmin(jobId: String!): Job!
+  removeNotice(noticeId: String!): Notice!
+  runBatchByAdmin: BatchResult!
+  signup(input: MemberInput!): Member!
+  subscribe(memberId: String!): Follower!
+  unsubscribe(memberId: String!): Follower!
+  updateApplicationStatus(input: ApplicationStatusUpdate!): Application!
+  updateBoardArticle(input: BoardArticleUpdate!): BoardArticle!
+  updateBoardArticleByAdmin(input: BoardArticleUpdate!): BoardArticle!
+  updateComment(input: CommentUpdate!): Comment!
+  updateJob(input: JobUpdate!): Job!
+  updateJobByAdmin(input: JobUpdate!): Job!
+  updateMember(input: MemberUpdate!): Member!
+  updateMemberByAdmin(input: MemberUpdateByAdmin!): Member!
+  updateNotice(input: NoticeUpdate!): Notice!
+  withdrawApplication(applicationId: String!): Application!
+}
+
+input MyApplicationSearch {
+  applicationStatus: ApplicationStatus
+}
+
+input MyApplicationsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: MyApplicationSearch!
+  sort: String
+}
+
+type Notice {
+  _id: String!
+  createdAt: DateTime!
+  memberId: String!
+  noticeCategory: NoticeCategory!
+  noticeContent: String!
+  noticeStatus: NoticeStatus!
+  noticeTitle: String!
+  updatedAt: DateTime!
+}
+
+enum NoticeCategory {
+  ANNOUNCEMENT
+  FAQ
+  TERMS
+}
+
+input NoticeInput {
+  noticeCategory: NoticeCategory!
+  noticeContent: String!
+  noticeStatus: NoticeStatus
+  noticeTitle: String!
+}
+
+input NoticeSearch {
+  noticeCategory: NoticeCategory
+
+  """Admin only; the public sees ACTIVE notices"""
+  noticeStatus: NoticeStatus
+}
+
+enum NoticeStatus {
+  ACTIVE
+  DELETE
+  HOLD
+}
+
+input NoticeUpdate {
+  _id: String!
+  noticeCategory: NoticeCategory
+  noticeContent: String
+  noticeStatus: NoticeStatus
+  noticeTitle: String
+}
+
+type Notices {
+  list: [Notice!]!
+  metaCounter: [TotalCounter!]
+}
+
+input NoticesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: NoticeSearch!
+  sort: String
+}
+
+type Notification {
+  _id: String!
+  applicationId: String
+  articleId: String
+  authorData: Member
+  authorId: String!
+  createdAt: DateTime!
+  jobId: String
+  notificationDesc: String
+  notificationGroup: NotificationGroup!
+  notificationStatus: NotificationStatus!
+  notificationTitle: String!
+  notificationType: NotificationType!
+  receiverId: String!
+  updatedAt: DateTime!
+}
+
+enum NotificationGroup {
+  APPLICATION
+  ARTICLE
+  JOB
+  MEMBER
+}
+
+input NotificationSearch {
+  notificationStatus: NotificationStatus
+}
+
+enum NotificationStatus {
+  READ
+  WAIT
+}
+
+enum NotificationType {
+  APPLICATION
+  APPLICATION_STATUS
+  COMMENT
+  FOLLOW
+  LIKE
+}
+
+type Notifications {
+  list: [Notification!]!
+  metaCounter: [TotalCounter!]
+
+  """Unread notifications in total"""
+  unreadCount: Int!
+}
+
+input NotificationsInquiry {
+  limit: Int!
+  page: Int!
+  search: NotificationSearch!
+}
+
+input OrdinaryInquiry {
+  limit: Int!
+  page: Int!
+}
+
+type Query {
+  getAllBoardArticlesByAdmin(input: AllBoardArticlesInquiry!): BoardArticles!
+  getAllJobsByAdmin(input: AllJobsInquiry!): Jobs!
+  getAllMembersByAdmin(input: MembersInquiry!): Members!
+  getAllNoticesByAdmin(input: NoticesInquiry!): Notices!
+  getApplication(applicationId: String!): Application!
+  getApplicationStats(jobId: String): [ApplicationStat!]!
+  getBoardArticle(articleId: String!): BoardArticle!
+  getBoardArticles(input: BoardArticlesInquiry!): BoardArticles!
+  getComments(input: CommentsInquiry!): Comments!
+  getCompanies(input: CompaniesInquiry!): Members!
+  getCompanyApplications(input: CompanyApplicationsInquiry!): Applications!
+  getCompanyJobs(input: CompanyJobsInquiry!): Jobs!
+  getDevelopers(input: DevelopersInquiry!): Members!
+  getJob(jobId: String!): Job!
+  getJobs(input: JobsInquiry!): Jobs!
+  getMember(memberId: String!): Member!
+  getMemberFollowers(input: FollowInquiry!): Followers!
+  getMemberFollowings(input: FollowInquiry!): Followings!
+  getMyApplications(input: MyApplicationsInquiry!): Applications!
+  getMyProfile: Member!
+  getNotice(noticeId: String!): Notice!
+  getNotices(input: NoticesInquiry!): Notices!
+  getNotifications(input: NotificationsInquiry!): Notifications!
+  getSavedJobs(input: OrdinaryInquiry!): Jobs!
+  getVisitedJobs(input: OrdinaryInquiry!): Jobs!
+  health: Health!
+}
+
+input SalaryRange {
+  end: Int!
+  start: Int!
+}
+
+enum TechStack {
+  ANDROID
+  ANGULAR
+  AWS
+  AZURE
+  CPP
+  CSHARP
+  DJANGO
+  DOCKER
+  DOTNET
+  EXPRESS
+  FASTAPI
+  FLUTTER
+  GCP
+  GO
+  GRAPHQL
+  IOS
+  JAVA
+  JAVASCRIPT
+  KOTLIN
+  KUBERNETES
+  MONGODB
+  MYSQL
+  NESTJS
+  NEXTJS
+  NODEJS
+  PHP
+  POSTGRESQL
+  PYTHON
+  PYTORCH
+  REACT
+  REACT_NATIVE
+  REDIS
+  RUST
+  SPRING
+  SWIFT
+  TENSORFLOW
+  TYPESCRIPT
+  UNITY
+  UNREAL
+  VUE
+}
+
+type TotalCounter {
+  total: Int
+}
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
+
+enum WorkMode {
+  HYBRID
+  ONSITE
+  REMOTE
+}
