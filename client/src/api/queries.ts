@@ -1,7 +1,7 @@
 /** Every GraphQL operation the website uses, in one place */
 
 const MEMBER_FIELDS = `
-	_id memberType memberStatus memberNick memberPhone memberEmail memberFullName memberImage memberDesc memberLocation
+	_id memberType memberStatus memberFrozenUntil memberNick memberPhone memberEmail memberFullName memberImage memberDesc memberLocation
 	memberTitle memberSkills memberExperience memberKoreanLevel memberOpenToWork memberNeedsVisa memberGithub memberPortfolio
 	companyName companySize companyWebsite companyIndustry
 	memberJobs memberArticles memberFollowers memberFollowings memberLikes memberViews createdAt
@@ -58,4 +58,20 @@ export const Q = {
 	markAllRead: `mutation { markAllNotificationsRead }`,
 
 	notices: `query ($input: NoticesInquiry!) { getNotices(input: $input) { list { _id noticeCategory noticeTitle noticeContent createdAt } metaCounter { total } } }`,
+
+	// admin only
+	allMembers: `query ($input: MembersInquiry!) { getAllMembersByAdmin(input: $input) { list { ${MEMBER_FIELDS} } metaCounter { total } } }`,
+	updateMemberByAdmin: `mutation ($input: MemberUpdateByAdmin!) { updateMemberByAdmin(input: $input) { ${MEMBER_FIELDS} } }`,
+	allJobs: `query ($input: AllJobsInquiry!) { getAllJobsByAdmin(input: $input) { list { ${JOB_FIELDS} ${COMPANY_MINI} } metaCounter { total } } }`,
+	updateJobByAdmin: `mutation ($input: JobUpdate!) { updateJobByAdmin(input: $input) { _id jobStatus } }`,
+	removeJobByAdmin: `mutation ($id: String!) { removeJobByAdmin(jobId: $id) { _id } }`,
+	allArticles: `query ($input: AllBoardArticlesInquiry!) { getAllBoardArticlesByAdmin(input: $input) { list { _id articleStatus articleCategory articleTitle articleContent articleViews articleLikes articleComments memberId createdAt memberData { _id memberNick memberImage companyName memberType } } metaCounter { total } } }`,
+	updateArticleByAdmin: `mutation ($input: BoardArticleUpdate!) { updateBoardArticleByAdmin(input: $input) { _id articleStatus } }`,
+	removeArticleByAdmin: `mutation ($id: String!) { removeBoardArticleByAdmin(articleId: $id) { _id } }`,
+	removeCommentByAdmin: `mutation ($id: String!) { removeCommentByAdmin(commentId: $id) { _id } }`,
+	allNotices: `query ($input: NoticesInquiry!) { getAllNoticesByAdmin(input: $input) { list { _id noticeCategory noticeStatus noticeTitle noticeContent createdAt } metaCounter { total } } }`,
+	createNotice: `mutation ($input: NoticeInput!) { createNotice(input: $input) { _id } }`,
+	updateNotice: `mutation ($input: NoticeUpdate!) { updateNotice(input: $input) { _id } }`,
+	removeNotice: `mutation ($id: String!) { removeNotice(noticeId: $id) { _id } }`,
+	runBatch: `mutation { runBatchByAdmin { closedJobs rankedJobs rankedMembers } }`,
 };

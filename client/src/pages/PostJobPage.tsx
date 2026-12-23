@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { gql } from '../api/client';
 import { Q } from '../api/queries';
+import { useAuth } from '../auth/AuthContext';
 import { t } from '../i18n';
 import { CATEGORIES, JOB_TYPES, KOREAN_LEVELS, koreanLabel, label, LEVELS, LOCATIONS, SKILLS, WORK_MODES } from '../lib/labels';
 import { useToast } from '../lib/toast';
@@ -33,6 +34,7 @@ export default function PostJobPage() {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const toast = useToast();
+	const { member } = useAuth();
 	const [form, setForm] = useState(EMPTY);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -84,7 +86,7 @@ export default function PostJobPage() {
 		};
 		try {
 			if (id) {
-				await gql(Q.updateJob, { input: { ...input, _id: id } });
+				await gql(member?.memberType === 'ADMIN' ? Q.updateJobByAdmin : Q.updateJob, { input: { ...input, _id: id } });
 				toast(t('post.updated'));
 				navigate(`/jobs/${id}`);
 			} else {

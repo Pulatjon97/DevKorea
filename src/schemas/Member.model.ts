@@ -7,6 +7,7 @@ const MemberSchema = new Schema(
 	{
 		memberType: { type: String, enum: MemberType, default: MemberType.DEVELOPER },
 		memberStatus: { type: String, enum: MemberStatus, default: MemberStatus.ACTIVE },
+		memberFrozenUntil: { type: Date }, // only set while memberStatus is FREEZE
 		memberAuthType: { type: String, enum: MemberAuthType, default: MemberAuthType.PHONE },
 
 		memberPhone: { type: String, index: { unique: true, sparse: true }, required: true },

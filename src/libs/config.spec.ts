@@ -1,7 +1,16 @@
 import { ObjectId } from 'bson';
-import { escapeRegex, getSerialForImage, shapeIntoMongoObjectId } from './config';
+import { FreezePeriod } from './enums/member.enum';
+import { escapeRegex, freezeEnd, getSerialForImage, shapeIntoMongoObjectId } from './config';
 
 describe('config helpers', () => {
+	it.each([
+		[FreezePeriod.ONE_WEEK, '2026-12-28T09:00:00.000Z', '2027-01-04T09:00:00.000Z'],
+		[FreezePeriod.ONE_MONTH, '2027-01-31T09:00:00.000Z', '2027-02-28T09:00:00.000Z'],
+		[FreezePeriod.THREE_MONTHS, '2026-12-23T09:00:00.000Z', '2027-03-23T09:00:00.000Z'],
+	])('freezeEnd: %s from %s ends %s', (period, from, end) => {
+		expect(freezeEnd(period, new Date(from)).toISOString()).toBe(end);
+	});
+
 	it('shapeIntoMongoObjectId turns a valid string into an ObjectId', () => {
 		const id = '507f1f77bcf86cd799439011';
 		const result = shapeIntoMongoObjectId(id);

@@ -51,12 +51,32 @@ export class AuthService {
 
 		const member = await this.memberModel
 			.findById(shapeIntoMongoObjectId(payload._id))
-			.select('_id memberNick memberType memberStatus memberImage')
+			.select('_id memberNick memberType memberStatus memberFrozenUntil memberImage')
 			.lean()
 			.exec();
 
 		if (!member) throw new UnauthorizedException(Message.NOT_AUTHENTICATED);
-		if (member.memberStatus !== MemberStatus.ACTIVE) throw new UnauthorizedException(Message.BLOCKED_USER);
+		await this.checkMemberStatus(member as Member);
 		return member as Member;
+	}
+
+	/** Stops blocked and frozen members. A freeze whose time is up is lifted here, so nobody waits for the scheduler. */
+	public async checkMemberStatus(member: Member): Promise<void> {
+		if (member.memberStatus === MemberStatus.ACTIVE) return;
+		if (member.memberStatus !== MemberStatus.FREEZE) throw new UnauthorizedException(Message.BLOCKED_USER);
+
+		const now = new Date();
+		if (member.memberFrozenUntil && member.memberFrozenUntil > now) {
+			const until = member.memberFrozenUntil.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+			throw new UnauthorizedException(`Your account is frozen until ${until}!`);
+		}
+		await this.memberModel
+			.updateOne(
+				{ _id: member._id, memberStatus: MemberStatus.FREEZE },
+				{ memberStatus: MemberStatus.ACTIVE, memberFrozenUntil: null },
+			)
+			.exec();
+		member.memberStatus = MemberStatus.ACTIVE;
+		member.memberFrozenUntil = null;
 	}
 }

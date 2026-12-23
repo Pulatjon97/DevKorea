@@ -7,6 +7,7 @@ export interface Member {
 	_id: string;
 	memberType: MemberType;
 	memberStatus?: string;
+	memberFrozenUntil?: string | null;
 	memberNick: string;
 	memberPhone?: string | null;
 	memberEmail?: string | null;
@@ -84,6 +85,7 @@ export interface Application {
 
 export interface BoardArticle {
 	_id: string;
+	articleStatus?: string;
 	articleCategory: string;
 	articleTitle: string;
 	articleContent: string;
@@ -102,6 +104,15 @@ export interface Comment {
 	memberId: string;
 	createdAt: string;
 	memberData?: Member | null;
+}
+
+export interface Notice {
+	_id: string;
+	noticeCategory: string;
+	noticeStatus: string;
+	noticeTitle: string;
+	noticeContent: string;
+	createdAt: string;
 }
 
 export interface Notification {

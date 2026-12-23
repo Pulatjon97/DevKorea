@@ -14,7 +14,7 @@ import {
 	Min,
 } from 'class-validator';
 import type { ObjectId } from 'mongoose';
-import { CompanySize, KoreanLevel, MemberStatus, MemberType } from '../../enums/member.enum';
+import { CompanySize, FreezePeriod, KoreanLevel, MemberStatus } from '../../enums/member.enum';
 import { JobLocation } from '../../enums/job.enum';
 import { TechStack } from '../../enums/skill.enum';
 
@@ -117,9 +117,12 @@ export class MemberUpdate {
 	companyIndustry?: string;
 }
 
-/** Admin changes another member's status or role */
+/**
+ * Admin changes another member's status or profile (all profile fields are inherited).
+ * The role is not here on purpose: the site has one admin, chosen with `npm run make-admin`.
+ */
 @InputType()
-export class MemberUpdateByAdmin {
+export class MemberUpdateByAdmin extends MemberUpdate {
 	@IsNotEmpty()
 	@Field(() => String)
 	_id: ObjectId;
@@ -129,8 +132,7 @@ export class MemberUpdateByAdmin {
 	memberStatus?: MemberStatus;
 
 	@IsOptional()
-	@Field(() => MemberType, { nullable: true })
-	memberType?: MemberType;
-
-	deletedAt?: Date;
+	@IsEnum(FreezePeriod)
+	@Field(() => FreezePeriod, { nullable: true, description: 'Required when memberStatus is FREEZE' })
+	freezePeriod?: FreezePeriod;
 }

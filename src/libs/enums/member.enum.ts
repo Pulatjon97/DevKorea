@@ -9,10 +9,18 @@ registerEnumType(MemberType, { name: 'MemberType' });
 
 export enum MemberStatus {
 	ACTIVE = 'ACTIVE',
+	FREEZE = 'FREEZE', // blocked until memberFrozenUntil, then active again
 	BLOCK = 'BLOCK',
 	DELETE = 'DELETE',
 }
 registerEnumType(MemberStatus, { name: 'MemberStatus' });
+
+export enum FreezePeriod {
+	ONE_WEEK = 'ONE_WEEK',
+	ONE_MONTH = 'ONE_MONTH',
+	THREE_MONTHS = 'THREE_MONTHS',
+}
+registerEnumType(FreezePeriod, { name: 'FreezePeriod' });
 
 export enum MemberAuthType {
 	PHONE = 'PHONE',

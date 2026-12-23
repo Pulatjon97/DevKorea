@@ -26,7 +26,7 @@ Built with **NestJS 10 · GraphQL (Apollo, code-first) · MongoDB / Mongoose 8 �
 | **Notifications** | Likes, comments, follows, new applications, application status changes; unread count; mark as read |
 | **Notices** | FAQ, terms and announcements managed by admins |
 | **Admin** | Manage members, jobs, articles, comments; run background jobs on demand |
-| **Background jobs** | Every 10 min: close jobs past their deadline · Every night 03:00 KST: recalculate job and member rankings |
+| **Background jobs** | Every 10 min: close jobs past their deadline, end freezes that are over · Every night 03:00 KST: recalculate job and member rankings |
 | **Uploads** | Profile, job and article images (`graphql-upload`, jpg / png / webp, 5 MB) |
 
 ## Website
@@ -40,6 +40,7 @@ Built with **NestJS 10 · GraphQL (Apollo, code-first) · MongoDB / Mongoose 8 �
 | Community | Categories, search, write posts, likes, comments |
 | My applications | Progress bar per application, withdraw, saved jobs, recently viewed |
 | Company dashboard | Stats, manage jobs (edit, close, reopen, delete), review applicants and move them through the pipeline with private notes |
+| Admin | Edit, freeze (1 week, 1 month, 3 months), block or delete members; edit, close or delete jobs; delete posts; delete comments; publish notices; run background jobs |
 | Profile, notifications | Edit profile and photo; notifications with unread badge |
 
 ```
@@ -141,9 +142,9 @@ npm run dev                 # starts the API (3010) and the website (5174) toget
 
 Open **http://localhost:5174** for the website. The GraphQL Playground for developers is at http://localhost:3010/graphql.
 
-Demo accounts after `npm run seed` (password `devkorea123`): developers `aziz_dev`, `sarah_fe`, `minh_mobile`, `lena_data`, `jun_devops`; companies `hanriver_tech`, `pangyo_games`, `busan_logistics`, `kimchi_ai`.
+Demo accounts after `npm run seed` (password `devkorea123`): developers `john_dev`, `sarah_fe`, `minh_mobile`, `lena_data`, `jun_devops`; companies `hanriver_tech`, `pangyo_games`, `busan_logistics`, `kimchi_ai`.
 
-To make an admin, sign up normally, then set `memberType: "ADMIN"` on that member in MongoDB.
+To make an admin, sign up normally, then run `npm run make-admin -- <nickname>`. The site has one admin; add `--replace` to hand the role over. The admin gets an **Admin** page (`/admin`) and admin tools on every profile, job and post.
 
 ### Environment variables
 
@@ -164,6 +165,7 @@ To make an admin, sign up normally, then set `memberType: "ADMIN"` on that membe
 | `npm run start:dev` | Start the API with hot reload |
 | `npm run build` / `npm run start:prod` | Production build and start |
 | `npm run seed` | Insert demo data (runs once) |
+| `npm run make-admin -- <nickname>` | Choose the site's one admin (`--replace` to change it) |
 | `npm run schema` | Write the GraphQL schema to `schema.gql` (no database needed) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests |

@@ -374,6 +374,92 @@ describeIfDb('DevKorea user journey (real database)', () => {
 		expect(search.data.getJobs.list).toHaveLength(0);
 	});
 
+	it('admin: edits a profile, but cannot freeze or block themselves, or change roles', async () => {
+		const edited = await gql(
+			app,
+			`mutation { updateMemberByAdmin(input: { _id: "${developerId}", memberTitle: "Platform Engineer" }) { memberTitle memberStatus } }`,
+			{},
+			adminToken,
+		);
+		expect(edited.data.updateMemberByAdmin).toEqual({ memberTitle: 'Platform Engineer', memberStatus: 'ACTIVE' });
+
+		const me = await gql(app, `{ getMyProfile { _id } }`, {}, adminToken);
+		for (const change of ['memberStatus: BLOCK', 'memberStatus: FREEZE, freezePeriod: ONE_WEEK']) {
+			const res = await gql(
+				app,
+				`mutation { updateMemberByAdmin(input: { _id: "${me.data.getMyProfile._id}", ${change} }) { _id } }`,
+				{},
+				adminToken,
+			);
+			expect(res.errors[0].message).toBe(Message.NOT_ALLOWED_REQUEST);
+		}
+
+		const promote = await gql(
+			app,
+			`mutation { updateMemberByAdmin(input: { _id: "${developerId}", memberType: ADMIN }) { _id } }`,
+			{},
+			adminToken,
+		);
+		expect(promote.errors).toBeDefined(); // the API has no way to make a second admin
+	});
+
+	it('admin: a freeze needs a period, locks the member out, and ends by itself', async () => {
+		const freeze = (extra: string) =>
+			gql(
+				app,
+				`mutation { updateMemberByAdmin(input: { _id: "${developerId}", memberStatus: FREEZE ${extra} }) { memberStatus memberFrozenUntil } }`,
+				{},
+				adminToken,
+			);
+		expect((await freeze('')).errors[0].message).toBe(Message.FREEZE_PERIOD_REQUIRED);
+
+		const frozen = (await freeze(', freezePeriod: ONE_WEEK')).data.updateMemberByAdmin;
+		expect(frozen.memberStatus).toBe('FREEZE');
+		const days = (new Date(frozen.memberFrozenUntil).getTime() - Date.now()) / 86400000;
+		expect(days).toBeCloseTo(7, 2);
+
+		const locked = await gql(app, `{ getMyProfile { _id } }`, {}, developerToken);
+		expect(locked.errors[0].message).toMatch(/frozen until \d{4}-\d{2}-\d{2}/);
+		const hidden = await gql(app, `{ getMember(memberId: "${developerId}") { _id } }`);
+		expect(hidden.errors[0].message).toBe(Message.NO_DATA_FOUND);
+
+		// the week is over: the member can simply use the site again
+		const members = app.get<Model<any>>(getModelToken('Member'));
+		await members.updateOne({ _id: developerId }, { memberFrozenUntil: new Date(Date.now() - 1000) });
+		const back = await gql(app, `{ getMyProfile { memberStatus memberFrozenUntil } }`, {}, developerToken);
+		expect(back.data.getMyProfile).toEqual({ memberStatus: 'ACTIVE', memberFrozenUntil: null });
+
+		// the scheduler lifts it too, for members who have not come back yet
+		await freeze(', freezePeriod: THREE_MONTHS');
+		await members.updateOne({ _id: developerId }, { memberFrozenUntil: new Date(Date.now() - 1000) });
+		await gql(app, `mutation { runBatchByAdmin { closedJobs } }`, {}, adminToken);
+		const visible = await gql(app, `{ getMember(memberId: "${developerId}") { memberStatus } }`);
+		expect(visible.data.getMember.memberStatus).toBe('ACTIVE');
+	});
+
+	it('admin: blocking a company hides its jobs, unblocking brings them back', async () => {
+		const count = async () => {
+			const res = await gql(
+				app,
+				`{ getJobs(input: { page: 1, limit: 10, search: { memberId: "${companyId}" } }) { list { _id } } }`,
+			);
+			return res.data.getJobs.list.length;
+		};
+		const setStatus = (status: string) =>
+			gql(
+				app,
+				`mutation { updateMemberByAdmin(input: { _id: "${companyId}", memberStatus: ${status} }) { _id } }`,
+				{},
+				adminToken,
+			);
+		await gql(app, `mutation { updateJobByAdmin(input: { _id: "${jobId}", jobStatus: ACTIVE }) { _id } }`, {}, adminToken);
+		expect(await count()).toBe(1);
+		await setStatus('BLOCK');
+		expect(await count()).toBe(0);
+		await setStatus('ACTIVE');
+		expect(await count()).toBe(1);
+	});
+
 	it('a blocked member is locked out at once, even with a valid token', async () => {
 		await gql(
 			app,

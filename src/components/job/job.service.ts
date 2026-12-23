@@ -101,6 +101,9 @@ export class JobService {
 	/** Public job search with all filters */
 	public async getJobs(memberId: ObjectId | null, input: JobsInquiry): Promise<Jobs> {
 		const match = buildJobsMatch(input.search);
+		// jobs of blocked or frozen companies disappear from search, and come back when the company is active again
+		const hiddenIds = await this.memberService.getHiddenMemberIds();
+		if (hiddenIds.length) match.$and = [{ memberId: { $nin: hiddenIds } }];
 		const sort: T = { [input.sort ?? 'createdAt']: input.direction ?? Direction.DESC, _id: -1 };
 
 		const result: T[] = await this.jobModel
@@ -189,7 +192,12 @@ export class JobService {
 	public async updateJobByAdmin(input: JobUpdate): Promise<Job> {
 		const { _id, ...update }: T = input;
 		const { jobStatus } = input;
+		const current = await this.jobModel.findById(_id).lean().exec();
+		if (!current) throw new NotFoundException(Message.NO_DATA_FOUND);
+		this.checkSalary(input.jobSalaryMin ?? current.jobSalaryMin, input.jobSalaryMax ?? current.jobSalaryMax);
+
 		if (jobStatus === JobStatus.CLOSED) update.closedAt = new Date();
+		if (jobStatus === JobStatus.ACTIVE) update.closedAt = null; // reopened
 		if (jobStatus === JobStatus.DELETE) update.deletedAt = new Date();
 
 		const result = await this.jobModel

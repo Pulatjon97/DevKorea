@@ -21,6 +21,7 @@
 		"typecheck": "tsc --noEmit -p tsconfig.json",
 		"schema": "ts-node -r tsconfig-paths/register scripts/generate-schema.ts",
 		"seed": "ts-node -r tsconfig-paths/register scripts/seed.ts",
+		"make-admin": "ts-node -r tsconfig-paths/register scripts/make-admin.ts",
 		"test": "jest",
 		"test:watch": "jest --watch",
 		"test:cov": "jest --coverage",

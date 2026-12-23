@@ -41,6 +41,14 @@ export class BatchService {
 		if (closed) this.logger.log(`Closed ${closed} expired job(s)`);
 	}
 
+	/** Every 10 minutes: freezes that are over end by themselves */
+	@Cron(CronExpression.EVERY_10_MINUTES, { name: 'lift-expired-freezes' })
+	public async liftExpiredFreezesCron(): Promise<void> {
+		if (!this.enabled) return;
+		const lifted = await this.memberService.liftExpiredFreezes();
+		if (lifted) this.logger.log(`Unfroze ${lifted} member(s)`);
+	}
+
 	/** Every night at 03:00 Korea time: refresh rankings */
 	@Cron('0 0 3 * * *', { name: 'recalculate-ranks', timeZone: 'Asia/Seoul' })
 	public async recalculateRanksCron(): Promise<void> {
@@ -52,6 +60,7 @@ export class BatchService {
 	/** Runs everything now (also used by the admin mutation) */
 	public async runAll(): Promise<BatchResult> {
 		const closedJobs = await this.jobService.closeExpiredJobs();
+		await this.memberService.liftExpiredFreezes();
 		const [rankedJobs, rankedMembers] = await Promise.all([
 			this.jobService.recalculateJobRanks(),
 			this.memberService.recalculateMemberRanks(),

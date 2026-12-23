@@ -45,9 +45,16 @@ export function Comments({ group, refId, onCountChange }: { group: 'JOB' | 'ARTI
 		}
 	};
 
-	const remove = async (id: string) => {
+	const isAdmin = member?.memberType === 'ADMIN';
+
+	const remove = async (id: string, mine: boolean) => {
+		if (!mine && !window.confirm(t('admin.askComment'))) return;
 		try {
-			await gql(Q.deleteComment, { input: { _id: id, commentStatus: 'DELETE' } });
+			if (mine) await gql(Q.deleteComment, { input: { _id: id, commentStatus: 'DELETE' } });
+			else {
+				await gql(Q.removeCommentByAdmin, { id });
+				toast(t('admin.done.comment'));
+			}
 			onCountChange?.(-1);
 			await reload();
 		} catch (err) {
@@ -90,9 +97,9 @@ export function Comments({ group, refId, onCountChange }: { group: 'JOB' | 'ARTI
 								<Typography fontWeight={700} variant="body2">{displayName(c.memberData)}</Typography>
 								<Typography variant="body2" color="text.secondary">{timeAgo(c.createdAt)}</Typography>
 								<Box sx={{ flex: 1 }} />
-								{member?._id === c.memberId && (
+								{(member?._id === c.memberId || isAdmin) && (
 									<Tooltip title={t('common.delete')}>
-										<IconButton size="small" onClick={() => remove(c._id)}>
+										<IconButton size="small" aria-label={t('common.delete')} onClick={() => remove(c._id, member?._id === c.memberId)}>
 											<DeleteOutlineRoundedIcon fontSize="small" />
 										</IconButton>
 									</Tooltip>

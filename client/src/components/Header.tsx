@@ -2,6 +2,7 @@ import { AppBar, Badge, Box, Button, Container, Divider, IconButton, ListItemIco
 import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
+import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import AddCircleOutlineRoundedIcon from '@mui/icons-material/AddCircleOutlineRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
@@ -142,6 +143,11 @@ export function Header() {
 							{t('nav.postJob')}
 						</Button>
 					)}
+					{member?.memberType === 'ADMIN' && (
+						<Button variant="contained" startIcon={<AdminPanelSettingsOutlinedIcon />} onClick={() => navigate('/admin')} sx={{ display: { xs: 'none', sm: 'flex' } }}>
+							{t('admin.title')}
+						</Button>
+					)}
 					{member ? (
 						<Stack direction="row" alignItems="center" gap={1}>
 							<Tooltip title={t('nav.notifications')}>
@@ -162,6 +168,11 @@ export function Header() {
 									</Typography>
 								</Box>
 								<Divider />
+								{member.memberType === 'ADMIN' && (
+									<MenuItem onClick={() => go('/admin')}>
+										<ListItemIcon><AdminPanelSettingsOutlinedIcon fontSize="small" /></ListItemIcon> {t('admin.title')}
+									</MenuItem>
+								)}
 								{member.memberType === 'COMPANY' ? (
 									<MenuItem onClick={() => go('/dashboard')}>
 										<ListItemIcon><DashboardOutlinedIcon fontSize="small" /></ListItemIcon> {t('nav.dashboard')}

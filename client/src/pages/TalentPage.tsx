@@ -13,12 +13,12 @@ import { Member, Paged, totalOf } from '../lib/types';
 
 const LIMIT = 12;
 
-/** Talent search: companies (and anyone) can browse developers who are open to work */
+/** Talent search: companies (and anyone) can browse developers, and narrow down to those open to work */
 export default function TalentPage() {
 	const [text, setText] = useState('');
 	const [q, setQ] = useState('');
 	const [skills, setSkills] = useState<string[]>([]);
-	const [openOnly, setOpenOnly] = useState(true);
+	const [openOnly, setOpenOnly] = useState(false); // show everyone first; new accounts have not set this yet
 	const [page, setPage] = useState(1);
 
 	useEffect(() => {

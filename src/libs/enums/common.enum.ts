@@ -12,6 +12,7 @@ export enum Message {
 	USED_MEMBER_NICK_OR_PHONE = 'This nick or phone number is already in use!',
 	NO_MEMBER_NICK = 'No member with that nick!',
 	BLOCKED_USER = 'Your account has been blocked!',
+	FREEZE_PERIOD_REQUIRED = 'Choose how long to freeze this account!',
 	WRONG_PASSWORD = 'Wrong password, try again!',
 	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',
 	TOKEN_NOT_EXIST = 'Bearer token is not provided!',

@@ -93,8 +93,11 @@ export class MemberResolver {
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
 	@Mutation(() => Member)
-	public async updateMemberByAdmin(@Args('input') input: MemberUpdateByAdmin): Promise<Member> {
+	public async updateMemberByAdmin(
+		@Args('input') input: MemberUpdateByAdmin,
+		@AuthMember('_id') adminId: ObjectId,
+	): Promise<Member> {
 		input._id = shapeIntoMongoObjectId(input._id);
-		return await this.memberService.updateMemberByAdmin(input);
+		return await this.memberService.updateMemberByAdmin(adminId, input);
 	}
 }

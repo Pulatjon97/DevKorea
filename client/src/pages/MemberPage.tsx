@@ -10,6 +10,7 @@ import { Q } from '../api/queries';
 import { t } from '../i18n';
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorState, MemberAvatar, SkillChips } from '../components/Bits';
+import { AdminBox, MemberActions } from '../components/AdminTools';
 import { Comments } from '../components/Comments';
 import { JobCard } from '../components/JobCard';
 import { displayName, koreanLabel, label } from '../lib/labels';
@@ -84,6 +85,9 @@ export default function MemberPage() {
 							</Button>
 						)}
 					</Stack>
+					<AdminBox status={m.memberStatus} until={m.memberFrozenUntil}>
+						<MemberActions target={m} onChange={setData} />
+					</AdminBox>
 				</Card>
 
 				<Grid container spacing={3} sx={{ mt: 0 }}>

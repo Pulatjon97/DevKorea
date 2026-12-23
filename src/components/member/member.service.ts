@@ -16,7 +16,13 @@ import { MemberStatus, MemberType } from '../../libs/enums/member.enum';
 import { ViewGroup } from '../../libs/enums/view.enum';
 import { LikeGroup } from '../../libs/enums/like.enum';
 import { NotificationGroup, NotificationType } from '../../libs/enums/notification.enum';
-import { MEMBER_RANK_WEIGHTS, escapeRegex, lookupAuthMemberFollowed, lookupAuthMemberLiked } from '../../libs/config';
+import {
+	MEMBER_RANK_WEIGHTS,
+	escapeRegex,
+	lookupAuthMemberFollowed,
+	lookupAuthMemberLiked,
+	freezeEnd,
+} from '../../libs/config';
 import { StatisticModifier, T } from '../../libs/types/common';
 import { AuthService } from '../auth/auth.service';
 import { ViewService } from '../view/view.service';
@@ -65,7 +71,7 @@ export class MemberService {
 			.exec();
 
 		if (!response) throw new NotFoundException(Message.NO_MEMBER_NICK);
-		if (response.memberStatus === MemberStatus.BLOCK) throw new UnauthorizedException(Message.BLOCKED_USER);
+		await this.authService.checkMemberStatus(response as Member);
 
 		const isMatch = await this.authService.comparePassword(memberPassword, response.memberPassword);
 		if (!isMatch) throw new UnauthorizedException(Message.WRONG_PASSWORD);
@@ -189,13 +195,49 @@ export class MemberService {
 		return await this.paginateMembers(null, match, input, { memberPassword: 0 });
 	}
 
-	public async updateMemberByAdmin(input: MemberUpdateByAdmin): Promise<Member> {
-		const { _id, ...update } = input;
-		if (update.memberStatus === MemberStatus.DELETE) update.deletedAt = new Date();
+	public async updateMemberByAdmin(adminId: ObjectId, input: MemberUpdateByAdmin): Promise<Member> {
+		const { _id, freezePeriod, ...profile } = input;
+		const update: T = profile;
+		// an admin can never freeze, block or delete themselves, so the site always keeps its admin
+		if (String(adminId) === String(_id) && input.memberStatus) {
+			throw new BadRequestException(Message.NOT_ALLOWED_REQUEST);
+		}
+		if (input.memberStatus) update.memberFrozenUntil = null;
+		if (input.memberStatus === MemberStatus.FREEZE) {
+			if (!freezePeriod) throw new BadRequestException(Message.FREEZE_PERIOD_REQUIRED);
+			update.memberFrozenUntil = freezeEnd(freezePeriod);
+		}
+		if (input.memberStatus === MemberStatus.DELETE) update.deletedAt = new Date();
 
-		const result = await this.memberModel.findByIdAndUpdate(_id, update, { new: true }).lean().exec();
-		if (!result) throw new BadRequestException(Message.UPDATE_FAILED);
-		return result as Member;
+		try {
+			const result = await this.memberModel
+				.findByIdAndUpdate(_id, update, { new: true, runValidators: true })
+				.lean()
+				.exec();
+			if (!result) throw new BadRequestException(Message.UPDATE_FAILED);
+			return result as Member;
+		} catch (err) {
+			if (err?.code === 11000) throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
+			throw err;
+		}
+	}
+
+	/** BATCH: members whose freeze is over become active again. Returns how many. */
+	public async liftExpiredFreezes(now: Date = new Date()): Promise<number> {
+		const result = await this.memberModel
+			.updateMany(
+				{ memberStatus: MemberStatus.FREEZE, memberFrozenUntil: { $lte: now } },
+				{ memberStatus: MemberStatus.ACTIVE, memberFrozenUntil: null },
+			)
+			.exec();
+		return result.modifiedCount;
+	}
+
+	/** Frozen, blocked and deleted members, so other services can hide what they posted */
+	public async getHiddenMemberIds(): Promise<ObjectId[]> {
+		return (await this.memberModel
+			.distinct('_id', { memberStatus: { $ne: MemberStatus.ACTIVE } })
+			.exec()) as unknown as ObjectId[];
 	}
 
 	/** BATCH: memberRank = views + likes*2 + followers*3 + articles*2 + jobs*3 */

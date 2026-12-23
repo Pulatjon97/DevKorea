@@ -8,6 +8,7 @@ import { Q } from '../api/queries';
 import { t, tp } from '../i18n';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorState, MemberAvatar } from '../components/Bits';
+import { AdminBox, ArticleActions } from '../components/AdminTools';
 import { Comments } from '../components/Comments';
 import { displayName, label, timeAgo } from '../lib/labels';
 import { useAsync } from '../lib/useAsync';
@@ -66,6 +67,9 @@ export default function ArticlePage() {
 				<Button sx={{ mt: 3 }} variant={liked ? 'contained' : 'outlined'} color="secondary" startIcon={liked ? <FavoriteRoundedIcon /> : <FavoriteBorderRoundedIcon />} onClick={like}>
 					{tp('community.likes', a.articleLikes)}
 				</Button>
+				<AdminBox>
+					<ArticleActions article={a} onGone={() => navigate('/community')} />
+				</AdminBox>
 			</Card>
 			<Card sx={{ p: { xs: 3, md: 4 }, mt: 3 }}>
 				<Comments group="ARTICLE" refId={a._id} onCountChange={(d) => setData({ ...a, articleComments: a.articleComments + d })} />

@@ -322,6 +322,12 @@ type Followings {
   metaCounter: [TotalCounter!]
 }
 
+enum FreezePeriod {
+  ONE_MONTH
+  ONE_WEEK
+  THREE_MONTHS
+}
+
 type Health {
   service: String!
   status: String!
@@ -554,6 +560,9 @@ type Member {
   memberExperience: Int
   memberFollowers: Int!
   memberFollowings: Int!
+
+  """When a frozen account becomes active again"""
+  memberFrozenUntil: DateTime
   memberFullName: String
   memberGithub: String
   memberImage: String
@@ -603,6 +612,7 @@ enum MemberStatus {
   ACTIVE
   BLOCK
   DELETE
+  FREEZE
 }
 
 enum MemberType {
@@ -635,8 +645,29 @@ input MemberUpdate {
 
 input MemberUpdateByAdmin {
   _id: String!
+  companyIndustry: String
+  companyName: String
+  companySize: CompanySize
+  companyWebsite: String
+
+  """Required when memberStatus is FREEZE"""
+  freezePeriod: FreezePeriod
+  memberDesc: String
+  memberEmail: String
+  memberExperience: Int
+  memberFullName: String
+  memberGithub: String
+  memberImage: String
+  memberKoreanLevel: KoreanLevel
+  memberLocation: JobLocation
+  memberNeedsVisa: Boolean
+  memberNick: String
+  memberOpenToWork: Boolean
+  memberPhone: String
+  memberPortfolio: String
+  memberSkills: [TechStack!]
   memberStatus: MemberStatus
-  memberType: MemberType
+  memberTitle: String
 }
 
 type Members {

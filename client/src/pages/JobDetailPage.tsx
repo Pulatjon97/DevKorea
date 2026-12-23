@@ -15,6 +15,7 @@ import { Q } from '../api/queries';
 import { useAuth } from '../auth/AuthContext';
 import { t, tp } from '../i18n';
 import { ErrorState, MemberAvatar, SkillChips } from '../components/Bits';
+import { AdminBox, JobActions } from '../components/AdminTools';
 import { Comments } from '../components/Comments';
 import { daysLeft, displayName, formatDate, koreanLabel, label, salary, timeAgo } from '../lib/labels';
 import { useAsync } from '../lib/useAsync';
@@ -116,6 +117,9 @@ export default function JobDetailPage() {
 							<Chip label={label(job.jobCategory)} />
 							<Chip label={label(job.jobType)} />
 						</Stack>
+						<AdminBox status={job.jobStatus}>
+							<JobActions job={job} onChange={setData} onGone={() => navigate('/jobs')} />
+						</AdminBox>
 
 						<Grid container spacing={3} sx={{ mt: 2, p: 2.5, bgcolor: 'soft.main', borderRadius: 3 }}>
 							<Grid size={{ xs: 6, sm: 3 }}><Fact title={t('job.salary')} value={salary(job.jobSalaryMin, job.jobSalaryMax).replace(` ${t('job.perYear')}`, '')} /></Grid>

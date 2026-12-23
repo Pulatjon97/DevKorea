@@ -21,6 +21,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const MyPage = lazy(() => import('./pages/MyPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 const FaqPage = lazy(() => import('./pages/FaqPage'));
 
 const Loading = () => (
@@ -79,11 +80,12 @@ export default function App() {
 						<Route path="/community/:id" element={<ArticlePage />} />
 						<Route path="/faq" element={<FaqPage />} />
 						<Route path="/post-job" element={<Private roles={['COMPANY']}><PostJobPage /></Private>} />
-						<Route path="/post-job/:id" element={<Private roles={['COMPANY']}><PostJobPage /></Private>} />
+						<Route path="/post-job/:id" element={<Private roles={['COMPANY', 'ADMIN']}><PostJobPage /></Private>} />
 						<Route path="/dashboard" element={<Private roles={['COMPANY']}><DashboardPage /></Private>} />
 						<Route path="/me" element={<Private roles={['DEVELOPER', 'ADMIN']}><MyPage /></Private>} />
 						<Route path="/profile" element={<Private><ProfilePage /></Private>} />
 						<Route path="/notifications" element={<Private><NotificationsPage /></Private>} />
+						<Route path="/admin" element={<Private roles={['ADMIN']}><AdminPage /></Private>} />
 						<Route path="*" element={<NotFound />} />
 					</Routes>
 				</Suspense>

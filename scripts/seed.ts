@@ -48,7 +48,7 @@ const companies = [
 
 const developers = [
 	{
-		nick: 'aziz_dev',
+		nick: 'john_dev',
 		title: 'Backend Developer',
 		skills: [S.NESTJS, S.NODEJS, S.MONGODB, S.TYPESCRIPT],
 		exp: 2,
@@ -364,7 +364,7 @@ const posts = [
 	console.log(
 		`Seed done: ${companyDocs.length} companies, ${developerDocs.length} developers, ${createdJobs} jobs, ${posts.length} posts.`,
 	);
-	console.log(`Login with any demo nick (e.g. "aziz_dev" or "hanriver_tech") and password "${PASSWORD}".`);
+	console.log(`Login with any demo nick (e.g. "john_dev" or "hanriver_tech") and password "${PASSWORD}".`);
 	await app.close();
 	process.exit(0);
 })().catch((err) => {

@@ -16,6 +16,9 @@ export class Member {
 	@Field(() => MemberStatus)
 	memberStatus: MemberStatus;
 
+	@Field(() => Date, { nullable: true, description: 'When a frozen account becomes active again' })
+	memberFrozenUntil?: Date;
+
 	@Field(() => MemberAuthType)
 	memberAuthType: MemberAuthType;
 

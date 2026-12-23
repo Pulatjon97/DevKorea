@@ -1,3 +1,4 @@
+import { FreezePeriod } from './enums/member.enum';
 import { BadRequestException } from '@nestjs/common';
 import { ObjectId } from 'bson';
 import * as path from 'path';
@@ -144,3 +145,16 @@ export const lookupFollowerData = {
 /** RANKING weights used by the scheduler */
 export const JOB_RANK_WEIGHTS = { views: 1, likes: 2, comments: 2, applications: 5 };
 export const MEMBER_RANK_WEIGHTS = { views: 1, likes: 2, followers: 3, articles: 2, jobs: 3 };
+
+/** FREEZE: when a freeze that starts at `from` ends. Jan 31 + 1 month is the last day of February. */
+export const freezeEnd = (period: FreezePeriod, from: Date = new Date()): Date => {
+	const end = new Date(from);
+	if (period === FreezePeriod.ONE_WEEK) {
+		end.setUTCDate(end.getUTCDate() + 7);
+		return end;
+	}
+	const day = end.getUTCDate();
+	end.setUTCMonth(end.getUTCMonth() + (period === FreezePeriod.ONE_MONTH ? 1 : 3));
+	if (end.getUTCDate() !== day) end.setUTCDate(0);
+	return end;
+};
