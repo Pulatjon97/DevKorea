@@ -1,0 +1,25 @@
+# The API on Render (https://render.com): New > Blueprint > this repository
+services:
+  - type: web
+    name: devkorea-api
+    runtime: node
+    plan: free
+    region: singapore # closest to Korea
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PORT
+        value: "10000"
+      - key: PORT_API
+        value: "10000"
+      - key: MONGO_PROD
+        sync: false # secret: Render asks for it, never write it here
+      - key: SECRET_TOKEN
+        generateValue: true # Render makes a random one
+      - key: TOKEN_EXPIRES_IN
+        value: 30d
+      - key: BATCH_ENABLED
+        value: "true"

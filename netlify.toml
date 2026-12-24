@@ -1,0 +1,24 @@
+# The website on Netlify. The API runs on Render (see render.yaml).
+[build]
+  command = "npm run build:web"
+  publish = "client/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Rules are read from top to bottom. If Render gave the API another address, change it in both places.
+[[redirects]]
+  from = "/graphql"
+  to = "https://devkorea-api.onrender.com/graphql"
+  status = 200
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://devkorea-api.onrender.com/uploads/:splat"
+  status = 200
+
+# React Router: every other address opens the app
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
