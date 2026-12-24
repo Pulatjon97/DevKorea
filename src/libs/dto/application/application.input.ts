@@ -15,7 +15,7 @@ import {
 import type { ObjectId } from 'mongoose';
 import { ApplicationStatus } from '../../enums/application.enum';
 import { Direction } from '../../enums/common.enum';
-import { availableApplicationSorts } from '../../config';
+import { availableApplicationSorts, availableCompanyApplicationSorts } from '../../config';
 
 @InputType()
 export class ApplicationInput {
@@ -103,7 +103,7 @@ export class CompanyApplicationsInquiry {
 	limit: number;
 
 	@IsOptional()
-	@IsIn(availableApplicationSorts)
+	@IsIn(availableCompanyApplicationSorts)
 	@Field(() => String, { nullable: true })
 	sort?: string;
 

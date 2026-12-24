@@ -3,6 +3,12 @@ export type KoreanLevel = 'NONE' | 'BASIC' | 'CONVERSATIONAL' | 'BUSINESS' | 'NA
 export type JobStatus = 'ACTIVE' | 'CLOSED' | 'DELETE';
 export type ApplicationStatus = 'SUBMITTED' | 'REVIEWING' | 'INTERVIEW' | 'OFFER' | 'HIRED' | 'REJECTED' | 'WITHDRAWN';
 
+/** How well someone knows a skill, 1-100 % */
+export interface SkillLevel {
+	skill: string;
+	level: number;
+}
+
 export interface Member {
 	_id: string;
 	memberType: MemberType;
@@ -17,6 +23,7 @@ export interface Member {
 	memberLocation?: string | null;
 	memberTitle?: string | null;
 	memberSkills?: string[] | null;
+	memberSkillLevels?: SkillLevel[] | null;
 	memberExperience?: number | null;
 	memberKoreanLevel?: KoreanLevel | null;
 	memberOpenToWork?: boolean | null;
@@ -81,6 +88,44 @@ export interface Application {
 	jobData?: Job | null;
 	memberData?: Member | null;
 	companyData?: Member | null;
+	match?: ApplicantMatch | null;
+}
+
+/** Me compared with the other applicants of a job */
+export interface JobMatch {
+	applicants: number;
+	applied: boolean;
+	rank: number;
+	candidates: number;
+	score: number;
+	averageScore?: number | null;
+	chance: number;
+	chanceLevel: 'HIGH' | 'MEDIUM' | 'LOW';
+	skillScore: number;
+	experienceScore: number;
+	koreanScore: number;
+	visaOk: boolean;
+	skills: { skill: string; mine: boolean; rivalsWithSkill?: number | null }[];
+	rivals?: { score: number; skillScore: number; skillsKnown: number }[] | null;
+}
+
+/** How one applicant fits the job post, 0-100 */
+export interface ApplicantMatch {
+	score: number;
+	skillScore: number;
+	experienceScore: number;
+	koreanScore: number;
+	visaOk: boolean;
+	matchedSkills: string[];
+	missingSkills: string[];
+}
+
+export interface JobApplicantStats {
+	applicants: number;
+	averageScore: number;
+	averageSkillScore: number;
+	withAllSkills: number;
+	skills: { skill: string; count: number; percent: number }[];
 }
 
 export interface BoardArticle {

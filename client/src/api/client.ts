@@ -3,21 +3,72 @@ import { t } from '../i18n';
 
 const TOKEN_KEY = 'devkorea-token';
 
+const LOGOUT_KEY = 'devkorea-logout';
+
+/** The member id inside a JWT (only read here; the server is the one that verifies it) */
+const ownerOf = (token: string | null): string | null => {
+	try {
+		return JSON.parse(atob(token!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))._id ?? null;
+	} catch {
+		return null;
+	}
+};
+
+/**
+ * Every tab keeps its own login, so a company and a developer can be open side by side.
+ *   sessionStorage: this tab's token, survives a refresh ('' = logged out in this tab)
+ *   localStorage:   the last login, only used as the start value of a new tab
+ */
 export const tokenStore = {
 	get: (): string | null => {
 		try {
-			return localStorage.getItem(TOKEN_KEY);
+			const mine = sessionStorage.getItem(TOKEN_KEY);
+			if (mine !== null) return mine || null;
+			const last = localStorage.getItem(TOKEN_KEY);
+			if (last) sessionStorage.setItem(TOKEN_KEY, last); // from now on this tab keeps this account
+			return last;
 		} catch {
 			return null;
 		}
 	},
-	set: (token: string | null) => {
+	set: (token: string) => {
 		try {
-			if (token) localStorage.setItem(TOKEN_KEY, token);
-			else localStorage.removeItem(TOKEN_KEY);
+			sessionStorage.setItem(TOKEN_KEY, token);
+			localStorage.setItem(TOKEN_KEY, token);
 		} catch {
-			/* private mode: token lives only in memory for this tab */
+			/* private mode without storage */
 		}
+	},
+	/** Forget this tab's login. Another account's last login is left alone. */
+	clear: () => {
+		try {
+			const mine = tokenStore.get();
+			sessionStorage.setItem(TOKEN_KEY, '');
+			if (ownerOf(mine) === ownerOf(localStorage.getItem(TOKEN_KEY))) localStorage.removeItem(TOKEN_KEY);
+		} catch {
+			/* ignore */
+		}
+	},
+	/** Log out, and tell other tabs with the SAME account to do it too */
+	logout: () => {
+		const owner = ownerOf(tokenStore.get());
+		tokenStore.clear();
+		try {
+			if (owner) localStorage.setItem(LOGOUT_KEY, `${owner}:${Date.now()}`);
+		} catch {
+			/* ignore */
+		}
+	},
+	/** Runs `onLogout` when this tab's account was logged out in another tab */
+	watch: (onLogout: () => void): (() => void) => {
+		const listener = (e: StorageEvent) => {
+			const owner = ownerOf(tokenStore.get());
+			if (e.key !== LOGOUT_KEY || !owner || e.newValue?.split(':')[0] !== owner) return;
+			tokenStore.clear();
+			onLogout();
+		};
+		window.addEventListener('storage', listener);
+		return () => window.removeEventListener('storage', listener);
 	},
 };
 

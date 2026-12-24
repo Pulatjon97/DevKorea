@@ -11,6 +11,14 @@ export enum ApplicationStatus {
 }
 registerEnumType(ApplicationStatus, { name: 'ApplicationStatus' });
 
+/** Estimated chance to get a job, compared with the other applicants */
+export enum ChanceLevel {
+	HIGH = 'HIGH',
+	MEDIUM = 'MEDIUM',
+	LOW = 'LOW',
+}
+registerEnumType(ChanceLevel, { name: 'ChanceLevel' });
+
 /** Moves a COMPANY may make. HIRED and REJECTED are final. */
 export const COMPANY_STATUS_FLOW: Record<ApplicationStatus, ApplicationStatus[]> = {
 	[ApplicationStatus.SUBMITTED]: [ApplicationStatus.REVIEWING, ApplicationStatus.REJECTED],

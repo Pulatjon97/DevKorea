@@ -24,6 +24,29 @@ input AllJobsInquiry {
   sort: String
 }
 
+type ApplicantMatch {
+  experienceScore: Int!
+  koreanScore: Int!
+  matchedSkills: [TechStack!]!
+  missingSkills: [TechStack!]!
+
+  """Everything together: skills 55, experience 25, Korean 20"""
+  score: Int!
+
+  """Part of the required skills the applicant has"""
+  skillScore: Int!
+
+  """false: needs a visa and the job does not sponsor one"""
+  visaOk: Boolean!
+}
+
+type ApplicantSkillStat {
+  """Applicants who have it"""
+  count: Int!
+  percent: Int!
+  skill: TechStack!
+}
+
 type Application {
   _id: String!
   applicationStatus: ApplicationStatus!
@@ -38,6 +61,9 @@ type Application {
   createdAt: DateTime!
   jobData: Job
   jobId: String!
+
+  """Only in getCompanyApplications"""
+  match: ApplicantMatch
 
   """The applicant"""
   memberData: Member
@@ -148,6 +174,12 @@ input BoardArticlesInquiry {
   page: Int!
   search: ArticleSearch!
   sort: String
+}
+
+enum ChanceLevel {
+  HIGH
+  LOW
+  MEDIUM
 }
 
 type Comment {
@@ -378,6 +410,17 @@ type Job {
   updatedAt: DateTime!
 }
 
+type JobApplicantStats {
+  """Without withdrawn applications"""
+  applicants: Int!
+  averageScore: Int!
+  averageSkillScore: Int!
+  skills: [ApplicantSkillStat!]!
+
+  """Applicants who have every required skill"""
+  withAllSkills: Int!
+}
+
 enum JobCategory {
   AI_ML
   BACKEND
@@ -435,6 +478,53 @@ enum JobLocation {
   SEOUL
   SUWON
   ULSAN
+}
+
+type JobMatch {
+  """People who applied and did not withdraw (me too, if I applied)"""
+  applicants: Int!
+  applied: Boolean!
+
+  """Average match of the others; null when there are fewer than 3"""
+  averageScore: Int
+
+  """Applicants still in the running, plus me"""
+  candidates: Int!
+
+  """Estimated chance in %, from profiles only"""
+  chance: Int!
+  chanceLevel: ChanceLevel!
+  experienceScore: Int!
+  koreanScore: Int!
+
+  """My place among the candidates, 1 = best match"""
+  rank: Int!
+
+  """The others, best first; null when there are fewer than 3"""
+  rivals: [JobRival!]
+
+  """My match with the job, 0-100"""
+  score: Int!
+  skillScore: Int!
+  skills: [JobMatchSkill!]!
+
+  """false: I need a visa and the company does not sponsor one"""
+  visaOk: Boolean!
+}
+
+type JobMatchSkill {
+  """Is it in my profile?"""
+  mine: Boolean!
+
+  """How many other candidates have it; null when there are fewer than 3"""
+  rivalsWithSkill: Int
+  skill: TechStack!
+}
+
+type JobRival {
+  score: Int!
+  skillScore: Int!
+  skillsKnown: Int!
 }
 
 input JobSearch {
@@ -579,6 +669,7 @@ type Member {
   memberPoints: Int!
   memberPortfolio: String
   memberRank: Int!
+  memberSkillLevels: [SkillLevel!]
   memberSkills: [TechStack!]
   memberStatus: MemberStatus!
   memberTitle: String
@@ -639,6 +730,7 @@ input MemberUpdate {
   memberOpenToWork: Boolean
   memberPhone: String
   memberPortfolio: String
+  memberSkillLevels: [SkillLevelInput!]
   memberSkills: [TechStack!]
   memberTitle: String
 }
@@ -665,6 +757,7 @@ input MemberUpdateByAdmin {
   memberOpenToWork: Boolean
   memberPhone: String
   memberPortfolio: String
+  memberSkillLevels: [SkillLevelInput!]
   memberSkills: [TechStack!]
   memberStatus: MemberStatus
   memberTitle: String
@@ -862,6 +955,12 @@ type Query {
   getCompanyJobs(input: CompanyJobsInquiry!): Jobs!
   getDevelopers(input: DevelopersInquiry!): Members!
   getJob(jobId: String!): Job!
+
+  """How the applicants of my job fit what it asks for"""
+  getJobApplicantStats(jobId: String!): JobApplicantStats!
+
+  """My match, rank and estimated chance among the applicants of a job"""
+  getJobMatch(jobId: String!): JobMatch!
   getJobs(input: JobsInquiry!): Jobs!
   getMember(memberId: String!): Member!
   getMemberFollowers(input: FollowInquiry!): Followers!
@@ -879,6 +978,17 @@ type Query {
 input SalaryRange {
   end: Int!
   start: Int!
+}
+
+type SkillLevel {
+  """1-100 %"""
+  level: Int!
+  skill: TechStack!
+}
+
+input SkillLevelInput {
+  level: Int!
+  skill: TechStack!
 }
 
 enum TechStack {

@@ -2,7 +2,13 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import type { ObjectId } from 'mongoose';
-import { Application, Applications, ApplicationStat } from '../../libs/dto/application/application';
+import {
+	Application,
+	Applications,
+	ApplicationStat,
+	JobApplicantStats,
+	JobMatch,
+} from '../../libs/dto/application/application';
 import {
 	ApplicationInput,
 	ApplicationStatusUpdate,
@@ -10,19 +16,35 @@ import {
 	MyApplicationsInquiry,
 } from '../../libs/dto/application/application.input';
 import { ApplicationStatus } from '../../libs/enums/application.enum';
+import { MemberStatus } from '../../libs/enums/member.enum';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { NotificationGroup, NotificationType } from '../../libs/enums/notification.enum';
 import { lookupCompany, lookupJob, lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 import { T } from '../../libs/types/common';
 import { JobService } from '../job/job.service';
+import { MemberService } from '../member/member.service';
 import { NotificationService } from '../notification/notification.service';
 import { canCompanyMove, canWithdraw, statusMessage } from './application.rules';
+import { MatchProfile, compareCandidates, matchApplicant, summarizeApplicants } from './job-match';
+
+/** Only what the comparison needs, so no private data leaves the database */
+const PROFILE_FIELDS = {
+	memberId: 1,
+	applicationStatus: 1,
+	'memberData.memberStatus': 1,
+	'memberData.memberSkills': 1,
+	'memberData.memberSkillLevels': 1,
+	'memberData.memberExperience': 1,
+	'memberData.memberKoreanLevel': 1,
+	'memberData.memberNeedsVisa': 1,
+};
 
 @Injectable()
 export class ApplicationService {
 	constructor(
 		@InjectModel('Application') private readonly applicationModel: Model<Application>,
 		private readonly jobService: JobService,
+		private readonly memberService: MemberService,
 		private readonly notificationService: NotificationService,
 	) {}
 
@@ -52,6 +74,36 @@ export class ApplicationService {
 			applicationId: result._id,
 		});
 		return result;
+	}
+
+	/** How do I compare with the other applicants? Works before and after applying. */
+	public async getJobMatch(memberId: ObjectId, jobId: ObjectId): Promise<JobMatch> {
+		const [job, me, applications] = await Promise.all([
+			this.jobService.findVisibleJob(jobId),
+			this.memberService.getMyProfile(memberId),
+			this.applicationModel
+				.aggregate([
+					{ $match: { jobId, applicationStatus: { $ne: ApplicationStatus.WITHDRAWN } } },
+					lookupMember,
+					{ $unwind: '$memberData' },
+					{ $project: PROFILE_FIELDS },
+				])
+				.exec() as Promise<T[]>,
+		]);
+		if (!job) throw new NotFoundException(Message.NO_DATA_FOUND);
+
+		const isMine = (a: T) => String(a.memberId) === String(memberId);
+		const rivals: MatchProfile[] = applications
+			.filter((a) => !isMine(a))
+			.filter((a) => a.applicationStatus !== ApplicationStatus.REJECTED)
+			.filter((a) => a.memberData.memberStatus === MemberStatus.ACTIVE)
+			.map((a) => a.memberData);
+
+		return {
+			applicants: applications.length,
+			applied: applications.some(isMine),
+			...compareCandidates(job, me, rivals),
+		};
 	}
 
 	/** One application: only the applicant or the company that owns the job may see it */
@@ -101,13 +153,38 @@ export class ApplicationService {
 		if (input.search?.jobId) match.jobId = shapeIntoMongoObjectId(input.search.jobId);
 		if (input.search?.applicationStatus) match.applicationStatus = input.search.applicationStatus;
 
-		return await this.paginate(match, input, [
+		const stages = [
 			lookupJob,
 			{ $unwind: '$jobData' },
 			lookupMember,
 			{ $unwind: '$memberData' },
 			{ $project: { 'memberData.memberPassword': 0 } },
-		]);
+		];
+		const result =
+			input.sort === 'matchScore'
+				? await this.paginateByMatch(match, input, stages)
+				: await this.paginate(match, input, stages);
+		for (const a of result.list) a.match = matchApplicant(a.jobData, a.memberData);
+		return result;
+	}
+
+	/** Numbers for one job: how do its applicants fit the job post? */
+	public async getJobApplicantStats(companyId: ObjectId, jobId: ObjectId): Promise<JobApplicantStats> {
+		const job = await this.jobService.findVisibleJob(jobId);
+		if (!job || String(job.memberId) !== String(companyId)) throw new NotFoundException(Message.NO_DATA_FOUND);
+
+		const applications: T[] = await this.applicationModel
+			.aggregate([
+				{ $match: { jobId, applicationStatus: { $ne: ApplicationStatus.WITHDRAWN } } },
+				lookupMember,
+				{ $unwind: '$memberData' },
+				{ $project: PROFILE_FIELDS },
+			])
+			.exec();
+		return summarizeApplicants(
+			job,
+			applications.map((a) => a.memberData),
+		);
 	}
 
 	/** Company moves an application along the pipeline */
@@ -180,6 +257,48 @@ export class ApplicationService {
 	public async assertCompanyOwnsJob(companyId: ObjectId, jobId: ObjectId): Promise<void> {
 		const job = await this.jobService.findVisibleJob(jobId);
 		if (!job || String(job.memberId) !== String(companyId)) throw new ForbiddenException(Message.NOT_ALLOWED_REQUEST);
+	}
+
+	/** The score is calculated here, not stored, so all matching applications are scored first and then one page is loaded */
+	private async paginateByMatch(
+		match: T,
+		input: { page: number; limit: number; direction?: Direction },
+		listStages: any[],
+	): Promise<Applications> {
+		const all: T[] = await this.applicationModel
+			.aggregate([
+				{ $match: match },
+				{ $sort: { createdAt: -1, _id: -1 } },
+				lookupJob,
+				{ $unwind: '$jobData' },
+				lookupMember,
+				{ $unwind: '$memberData' },
+				{
+					$project: {
+						...PROFILE_FIELDS,
+						'jobData.jobSkills': 1,
+						'jobData.jobExperienceMin': 1,
+						'jobData.jobKoreanLevel': 1,
+						'jobData.jobVisaSponsor': 1,
+					},
+				},
+			])
+			.exec();
+
+		const direction = input.direction === Direction.ASC ? 1 : -1;
+		const ids = all
+			.map((a) => ({ _id: a._id, score: matchApplicant(a.jobData, a.memberData).score }))
+			.sort((a, b) => (a.score - b.score) * direction) // equal scores stay newest first
+			.slice((input.page - 1) * input.limit, input.page * input.limit)
+			.map((a) => String(a._id));
+
+		const page: Application[] = ids.length
+			? await this.applicationModel
+					.aggregate([{ $match: { _id: { $in: ids.map(shapeIntoMongoObjectId) } } }, ...listStages])
+					.exec()
+			: [];
+		page.sort((a, b) => ids.indexOf(String(a._id)) - ids.indexOf(String(b._id)));
+		return { list: page, metaCounter: all.length ? [{ total: all.length }] : [] };
 	}
 
 	private async paginate(

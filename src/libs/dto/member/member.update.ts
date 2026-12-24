@@ -1,3 +1,4 @@
+import { Type } from 'class-transformer';
 import { Field, InputType, Int } from '@nestjs/graphql';
 import {
 	ArrayMaxSize,
@@ -12,11 +13,25 @@ import {
 	Matches,
 	Max,
 	Min,
+	ValidateNested,
 } from 'class-validator';
 import type { ObjectId } from 'mongoose';
 import { CompanySize, FreezePeriod, KoreanLevel, MemberStatus } from '../../enums/member.enum';
 import { JobLocation } from '../../enums/job.enum';
 import { TechStack } from '../../enums/skill.enum';
+
+@InputType()
+export class SkillLevelInput {
+	@IsEnum(TechStack)
+	@Field(() => TechStack)
+	skill: TechStack;
+
+	@IsInt()
+	@Min(1)
+	@Max(100)
+	@Field(() => Int)
+	level: number;
+}
 
 /** A member edits their own profile (id comes from the token) */
 @InputType()
@@ -61,10 +76,17 @@ export class MemberUpdate {
 	memberTitle?: string;
 
 	@IsOptional()
-	@ArrayMaxSize(20)
+	@ArrayMaxSize(50)
 	@IsEnum(TechStack, { each: true })
 	@Field(() => [TechStack], { nullable: true })
 	memberSkills?: TechStack[];
+
+	@IsOptional()
+	@ArrayMaxSize(50)
+	@ValidateNested({ each: true })
+	@Type(() => SkillLevelInput)
+	@Field(() => [SkillLevelInput], { nullable: true })
+	memberSkillLevels?: SkillLevelInput[];
 
 	@IsOptional()
 	@IsInt()

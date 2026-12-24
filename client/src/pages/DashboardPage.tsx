@@ -1,6 +1,8 @@
 import { Box, Button, Card, Chip, Collapse, Container, Link, MenuItem, Skeleton, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import AddCircleOutlineRoundedIcon from '@mui/icons-material/AddCircleOutlineRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import FlightTakeoffRoundedIcon from '@mui/icons-material/FlightTakeoffRounded';
 import { useState } from 'react';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
@@ -8,7 +10,8 @@ import { gql } from '../api/client';
 import { Q } from '../api/queries';
 import { t, tp } from '../i18n';
 import { useAuth } from '../auth/AuthContext';
-import { EmptyState, ErrorState, MemberAvatar, Pager, SkillChips } from '../components/Bits';
+import { EmptyState, ErrorState, MemberAvatar, Pager, SkillChips, skillLabel } from '../components/Bits';
+import { ApplicantStats, FitBar } from '../components/ApplicantStats';
 import { StatusChip } from '../components/StatusChip';
 import { displayName, koreanLabel, label, salary, timeAgo } from '../lib/labels';
 import { useAsync } from '../lib/useAsync';
@@ -33,6 +36,8 @@ function ApplicantCard({ app, onMoved }: { app: Application; onMoved: () => void
 	const [note, setNote] = useState(app.companyNote ?? '');
 	const [busy, setBusy] = useState(false);
 	const dev = app.memberData;
+	const match = app.match;
+	const asked = match ? match.matchedSkills.length + match.missingSkills.length : 0;
 
 	const move = async (status: ApplicationStatus) => {
 		setBusy(true);
@@ -73,12 +78,32 @@ function ApplicantCard({ app, onMoved }: { app: Application; onMoved: () => void
 					<Button size="small" onClick={() => setOpen(!open)}>{open ? t('common.hide') : t('common.details')}</Button>
 				</Stack>
 			</Stack>
+			{match && (
+				<Grid container spacing={2} sx={{ mt: 1.5 }}>
+					<Grid size={{ xs: 12, sm: 6 }}><FitBar title={t('fit.required')} percent={match.skillScore} info={`${match.matchedSkills.length}/${asked}`} colored /></Grid>
+					<Grid size={{ xs: 12, sm: 6 }}><FitBar title={t('fit.overall')} percent={match.score} colored /></Grid>
+				</Grid>
+			)}
 			<Collapse in={open}>
 				<Box sx={{ mt: 2, pt: 2, borderTop: 1, borderColor: 'divider' }}>
 					<Stack direction="row" gap={1} flexWrap="wrap" sx={{ mb: 1.5 }}>
 						{dev?.memberNeedsVisa && <Chip size="small" icon={<FlightTakeoffRoundedIcon />} label={t('member.needsVisaLong')} variant="outlined" />}
-						<SkillChips skills={dev?.memberSkills} />
+						{!match && <SkillChips skills={dev?.memberSkills} />}
 					</Stack>
+					{match && (
+						<Box sx={{ mb: 2 }}>
+							<Typography fontWeight={700} variant="body2" sx={{ mb: 1 }}>{t('fit.required')}</Typography>
+							<Stack direction="row" gap={0.75} flexWrap="wrap">
+								{match.matchedSkills.map((s) => <Chip key={s} size="small" icon={<CheckRoundedIcon />} label={skillLabel(s, dev?.memberSkillLevels)} sx={{ bgcolor: 'good.main', color: 'good.contrastText', '& .MuiChip-icon': { color: 'inherit' } }} />)}
+								{match.missingSkills.map((s) => <Chip key={s} size="small" icon={<CloseRoundedIcon />} label={label(s)} variant="outlined" sx={{ color: 'text.secondary' }} />)}
+							</Stack>
+							<Grid container spacing={2} sx={{ mt: 1.5 }}>
+								<Grid size={{ xs: 12, sm: 6 }}><FitBar title={t('match.experience')} percent={match.experienceScore} /></Grid>
+								<Grid size={{ xs: 12, sm: 6 }}><FitBar title={t('match.korean')} percent={match.koreanScore} /></Grid>
+							</Grid>
+							{!match.visaOk && <Typography variant="body2" color="warning.main" sx={{ mt: 1.5 }}>{t('fit.noVisa')}</Typography>}
+						</Box>
+					)}
 					<Typography fontWeight={700} variant="body2">{t('job.coverLetter')}</Typography>
 					<Typography sx={{ whiteSpace: 'pre-wrap', mt: 0.5 }}>{app.coverLetter}</Typography>
 					<Stack direction="row" gap={2} sx={{ mt: 1.5 }} flexWrap="wrap">
@@ -102,6 +127,7 @@ export default function DashboardPage() {
 	const jobFilter = params.get('job') ?? '';
 	const [tab, setTab] = useState(jobFilter ? 'applicants' : 'overview');
 	const [statusFilter, setStatusFilter] = useState('');
+	const [sort, setSort] = useState('matchScore');
 	const [page, setPage] = useState(1);
 
 	const stats = useAsync(() => gql<{ getApplicationStats: { applicationStatus: ApplicationStatus; count: number }[] }>(Q.applicationStats, { jobId: jobFilter || null }).then((d) => d.getApplicationStats), [jobFilter]);
@@ -110,8 +136,8 @@ export default function DashboardPage() {
 		const search: Record<string, unknown> = {};
 		if (jobFilter) search.jobId = jobFilter;
 		if (statusFilter) search.applicationStatus = statusFilter;
-		return gql<{ getCompanyApplications: Paged<Application> }>(Q.companyApplications, { input: { page, limit: 10, search } }).then((d) => d.getCompanyApplications);
-	}, [jobFilter, statusFilter, page]);
+		return gql<{ getCompanyApplications: Paged<Application> }>(Q.companyApplications, { input: { page, limit: 10, sort, direction: 'DESC', search } }).then((d) => d.getCompanyApplications);
+	}, [jobFilter, statusFilter, sort, page]);
 
 	const setJobStatus = async (job: Job, jobStatus: string) => {
 		if (jobStatus === 'DELETE' && !window.confirm(t('dash.confirmDelete', { title: job.jobTitle }))) return;
@@ -206,10 +232,14 @@ export default function DashboardPage() {
 
 			{tab === 'applicants' && (
 				<>
-					<Stack direction={{ xs: 'column', sm: 'row' }} gap={2} sx={{ mb: 2 }}>
+					<Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'flex-start' }} sx={{ mb: 2 }}>
 						<TextField select label={t('dash.job')} value={jobFilter} onChange={(e) => { setParams(e.target.value ? { job: e.target.value } : {}); setPage(1); }} sx={{ minWidth: 280, bgcolor: 'background.paper' }}>
 							<MenuItem value="">{t('dash.allJobs')}</MenuItem>
 							{jobs.data?.list.map((j) => <MenuItem key={j._id} value={j._id}>{j.jobTitle}</MenuItem>)}
+						</TextField>
+						<TextField select label={t('jobs.sortBy')} value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} sx={{ minWidth: 150, bgcolor: 'background.paper' }}>
+							<MenuItem value="matchScore">{t('fit.sortBest')}</MenuItem>
+							<MenuItem value="createdAt">{t('jobs.sortNewest')}</MenuItem>
 						</TextField>
 						<Stack direction="row" gap={0.75} flexWrap="wrap" alignItems="center">
 							<Chip label={`${t('common.all')} (${totalApps})`} clickable color={statusFilter === '' ? 'primary' : 'default'} onClick={() => { setStatusFilter(''); setPage(1); }} />
@@ -218,6 +248,7 @@ export default function DashboardPage() {
 							))}
 						</Stack>
 					</Stack>
+					{jobFilter && <Box sx={{ mb: 2 }}><ApplicantStats jobId={jobFilter} /></Box>}
 					{apps.error ? (
 						<ErrorState message={apps.error} onRetry={apps.reload} />
 					) : apps.loading && !apps.data ? (

@@ -5,6 +5,16 @@ import { JobLocation } from '../../enums/job.enum';
 import { TechStack } from '../../enums/skill.enum';
 import { MeFollowed, MeLiked, TotalCounter } from '../common';
 
+/** How well a developer knows one skill */
+@ObjectType()
+export class SkillLevel {
+	@Field(() => TechStack)
+	skill: TechStack;
+
+	@Field(() => Int, { description: '1-100 %' })
+	level: number;
+}
+
 @ObjectType()
 export class Member {
 	@Field(() => String)
@@ -51,6 +61,9 @@ export class Member {
 
 	@Field(() => [TechStack], { nullable: true })
 	memberSkills?: TechStack[];
+
+	@Field(() => [SkillLevel], { nullable: true })
+	memberSkillLevels?: SkillLevel[];
 
 	@Field(() => Int, { nullable: true })
 	memberExperience?: number;

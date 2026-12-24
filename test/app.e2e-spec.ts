@@ -5,9 +5,12 @@
  */
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { createOfflineApp } from './utils/offline-app';
 import { gql } from './utils/gql';
 import { Message } from '../src/libs/enums/common.enum';
+import { MemberUpdate } from '../src/libs/dto/member/member.update';
 
 describe('DevKorea API (offline)', () => {
 	let app: INestApplication;
@@ -55,6 +58,20 @@ describe('DevKorea API (offline)', () => {
 			);
 			expect(res.errors[0].message).toContain('limit must not be greater than 100');
 			expect(res.errors[0].message).toContain('myExperience must not be less than 0');
+		});
+
+		it('rejects a skill level outside 1-100', async () => {
+			const errors = await validate(
+				plainToInstance(MemberUpdate, {
+					memberSkillLevels: [
+						{ skill: 'REACT', level: 0 },
+						{ skill: 'NESTJS', level: 101 },
+					],
+				}),
+			);
+			expect(errors[0].children).toHaveLength(2);
+			const ok = plainToInstance(MemberUpdate, { memberSkillLevels: [{ skill: 'REACT', level: 100 }] });
+			expect(await validate(ok)).toHaveLength(0);
 		});
 
 		it('rejects a sort field that is not allowed', async () => {

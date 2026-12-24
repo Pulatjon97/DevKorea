@@ -138,6 +138,7 @@ export default function PostJobPage() {
 					/>
 					<Autocomplete
 						multiple
+						disableCloseOnSelect
 						options={SKILLS}
 						getOptionLabel={(o: string) => label(o)}
 						value={form.jobSkills}
@@ -167,6 +168,7 @@ export default function PostJobPage() {
 					</Box>
 					<Autocomplete
 						multiple
+						disableCloseOnSelect
 						freeSolo
 						options={['E-7 visa sponsorship', 'Relocation support', 'Korean classes', 'Flexible hours', 'Remote days', 'Meal allowance', 'Stock options', 'Housing support']}
 						value={form.jobBenefits}

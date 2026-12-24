@@ -107,6 +107,7 @@ export function JobFilters({ value, onChange }: { value: JobFilterState; onChang
 					<Typography fontWeight={700} sx={{ mb: 1 }}>{t('filters.stack')}</Typography>
 					<Autocomplete
 						multiple
+						disableCloseOnSelect
 						size="small"
 						options={SKILLS}
 						getOptionLabel={(o: string) => label(o)}

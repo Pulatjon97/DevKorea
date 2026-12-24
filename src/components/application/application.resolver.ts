@@ -1,7 +1,13 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import type { ObjectId } from 'mongoose';
-import { Application, Applications, ApplicationStat } from '../../libs/dto/application/application';
+import {
+	Application,
+	Applications,
+	ApplicationStat,
+	JobApplicantStats,
+	JobMatch,
+} from '../../libs/dto/application/application';
 import {
 	ApplicationInput,
 	ApplicationStatusUpdate,
@@ -52,6 +58,13 @@ export class ApplicationResolver {
 		return await this.applicationService.withdrawApplication(memberId, shapeIntoMongoObjectId(input));
 	}
 
+	@Roles(MemberType.DEVELOPER)
+	@UseGuards(RolesGuard)
+	@Query(() => JobMatch, { description: 'My match, rank and estimated chance among the applicants of a job' })
+	public async getJobMatch(@Args('jobId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<JobMatch> {
+		return await this.applicationService.getJobMatch(memberId, shapeIntoMongoObjectId(input));
+	}
+
 	/** BOTH: the applicant or the company */
 
 	@UseGuards(AuthGuard)
@@ -83,6 +96,16 @@ export class ApplicationResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<Application> {
 		return await this.applicationService.updateApplicationStatus(memberId, input);
+	}
+
+	@Roles(MemberType.COMPANY)
+	@UseGuards(RolesGuard)
+	@Query(() => JobApplicantStats, { description: 'How the applicants of my job fit what it asks for' })
+	public async getJobApplicantStats(
+		@Args('jobId') input: string,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<JobApplicantStats> {
+		return await this.applicationService.getJobApplicantStats(memberId, shapeIntoMongoObjectId(input));
 	}
 
 	@Roles(MemberType.COMPANY)

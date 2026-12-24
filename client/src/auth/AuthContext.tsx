@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			const data = await gql<{ getMyProfile: Member }>(Q.myProfile);
 			setMemberState(data.getMyProfile);
 		} catch {
-			tokenStore.set(null); // expired, blocked or the API is down: act as a guest
+			tokenStore.clear(); // expired, blocked or the API is down: act as a guest
 			setMemberState(null);
 		} finally {
 			setReady(true);
@@ -68,9 +68,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	);
 
 	const logout = useCallback(() => {
-		tokenStore.set(null);
+		tokenStore.logout();
 		setMemberState(null);
 	}, []);
+
+	useEffect(() => tokenStore.watch(() => setMemberState(null)), []);
 
 	const value = useMemo<AuthState>(
 		() => ({

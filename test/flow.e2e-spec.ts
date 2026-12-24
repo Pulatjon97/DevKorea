@@ -195,6 +195,15 @@ describeIfDb('DevKorea user journey (real database)', () => {
 		expect(job.data.getJob).toEqual({ jobApplications: 1, meApplied: true });
 	});
 
+	it('shows my match and rank only to developers', async () => {
+		const q = `{ getJobMatch(jobId: "${jobId}") { applicants applied rank candidates score chance skills { skill mine rivalsWithSkill } } }`;
+		const mine = await gql(app, q, {}, developerToken);
+		expect(mine.data.getJobMatch).toMatchObject({ applicants: 1, applied: true, rank: 1, candidates: 1 });
+
+		const company = await gql(app, q, {}, companyToken);
+		expect(company.errors[0].message).toBe(Message.ONLY_SPECIFIC_ROLES_ALLOWED);
+	});
+
 	it('companies cannot apply', async () => {
 		const res = await gql(
 			app,
@@ -452,7 +461,12 @@ describeIfDb('DevKorea user journey (real database)', () => {
 				{},
 				adminToken,
 			);
-		await gql(app, `mutation { updateJobByAdmin(input: { _id: "${jobId}", jobStatus: ACTIVE }) { _id } }`, {}, adminToken);
+		await gql(
+			app,
+			`mutation { updateJobByAdmin(input: { _id: "${jobId}", jobStatus: ACTIVE }) { _id } }`,
+			{},
+			adminToken,
+		);
 		expect(await count()).toBe(1);
 		await setStatus('BLOCK');
 		expect(await count()).toBe(0);

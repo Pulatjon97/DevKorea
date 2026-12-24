@@ -3,7 +3,7 @@ import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
 import { ReactNode } from 'react';
 import { t } from '../i18n';
 import { displayName, imageUrl, initials, label } from '../lib/labels';
-import { Member } from '../lib/types';
+import { Member, SkillLevel } from '../lib/types';
 import { colors } from '../theme';
 
 /** Company logo or member photo, with initials as a fallback */
@@ -22,12 +22,18 @@ export function MemberAvatar({ member, size = 44, square }: { member?: Member | 
 	);
 }
 
-export function SkillChips({ skills, max = 99, size = 'small' }: { skills?: string[] | null; max?: number; size?: 'small' | 'medium' }) {
+/** "React 80%", or just "React" when no level was set */
+export const skillLabel = (skill: string, levels?: SkillLevel[] | null) => {
+	const level = levels?.find((l) => l.skill === skill)?.level;
+	return level == null ? label(skill) : `${label(skill)} ${level}%`;
+};
+
+export function SkillChips({ skills, levels, max = 99, size = 'small' }: { skills?: string[] | null; levels?: SkillLevel[] | null; max?: number; size?: 'small' | 'medium' }) {
 	if (!skills?.length) return null;
 	return (
 		<Stack direction="row" flexWrap="wrap" gap={0.75}>
 			{skills.slice(0, max).map((s) => (
-				<Chip key={s} label={label(s)} size={size} sx={{ bgcolor: 'tint.main', color: 'tint.contrastText' }} />
+				<Chip key={s} label={skillLabel(s, levels)} size={size} sx={{ bgcolor: 'tint.main', color: 'tint.contrastText' }} />
 			))}
 			{skills.length > max && <Chip size={size} label={`+${skills.length - max}`} variant="outlined" />}
 		</Stack>

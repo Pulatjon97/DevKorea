@@ -103,7 +103,7 @@ export default function MemberPage() {
 										{m.memberKoreanLevel && <Chip size="small" label={koreanLabel(m.memberKoreanLevel)} />}
 										{m.memberNeedsVisa && <Chip size="small" icon={<FlightTakeoffRoundedIcon />} variant="outlined" label={t('member.needsVisaLong')} />}
 									</Stack>
-									<SkillChips skills={m.memberSkills} />
+									<SkillChips skills={m.memberSkills} levels={m.memberSkillLevels} />
 								</Stack>
 							)}
 							<Stack gap={1} sx={{ mt: 2.5 }}>

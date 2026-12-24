@@ -15,11 +15,13 @@ Built with **NestJS 10 · GraphQL (Apollo, code-first) · MongoDB / Mongoose 8 �
 | Area | What it does |
 |---|---|
 | **Accounts** | Developers and companies sign up; JWT auth; role guards (`DEVELOPER`, `COMPANY`, `ADMIN`); blocked users are locked out immediately, even with a valid token |
-| **Developer profiles** | Title, tech stack, years of experience, Korean level (TOPIK-style), visa needs, GitHub and portfolio links, "open to work" |
+| **Developer profiles** | Title, tech stack with a level (1-100%) per skill, years of experience, Korean level (TOPIK-style), visa needs, GitHub and portfolio links, "open to work" |
 | **Company profiles** | Name, size, industry, website, location; public company directory |
 | **Jobs** | Category, level, type, city (Seoul, Pangyo, Busan…), work mode (on-site / hybrid / remote), tech stack, salary range, deadline |
 | **Smart search** | Filter by skills, salary-range overlap, **E-7 visa sponsorship**, **"my Korean level"** (hides jobs that need more), **"my experience"**, city, work mode, level, text |
 | **Applications** | Apply once per job · company pipeline `SUBMITTED → REVIEWING → INTERVIEW → OFFER → HIRED` (or `REJECTED`) with a state machine · developer can withdraw · private company notes · per-status dashboard |
+| **My chance** | On a job page a developer sees the number of applicants, a match score (skills 55, experience 25, Korean 20), their rank among the applicants and an estimated chance. Other applicants stay anonymous |
+| **Applicant statistics** | The company sees for every applicant how much of the job post they fit (0-100%), sorts by best match, and sees how many applicants have each required skill |
 | **Saved & recent** | Save jobs (likes), "recently viewed" jobs, view counting (once per member) |
 | **Community** | Board with categories `FREE`, `QNA`, `CAREER`, `LIFE_IN_KOREA`, `NEWS`; comments; likes |
 | **Social** | Follow companies and developers, followers / followings lists |
@@ -166,6 +168,7 @@ To make an admin, sign up normally, then run `npm run make-admin -- <nickname>`.
 | `npm run build` / `npm run start:prod` | Production build and start |
 | `npm run seed` | Insert demo data (runs once) |
 | `npm run make-admin -- <nickname>` | Choose the site's one admin (`--replace` to change it) |
+| `npm run unhire -- <nickname>` | Undo a hire made by mistake: back to `SUBMITTED`, "You were hired" notification deleted |
 | `npm run schema` | Write the GraphQL schema to `schema.gql` (no database needed) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests |
@@ -175,7 +178,7 @@ To make an admin, sign up normally, then run `npm run make-admin -- <nickname>`.
 
 - **Unit tests** (`src/**/*.spec.ts`): job search filters, the application state machine, like toggling, the application service with mocked models, helpers.
 - **Offline API tests** (`test/app.e2e-spec.ts`): boot the real app without a database and check health, validation, authentication and id errors.
-- **Full journey** (`test/flow.e2e-spec.ts`): 24 steps against a real database, from signup to hiring, including duplicates, permissions, counters, notifications, ranking and blocking.
+- **Full journey** (`test/flow.e2e-spec.ts`): 25 steps against a real database, from signup to hiring, including duplicates, permissions, counters, notifications, ranking and blocking.
 
 ```bash
 npm test
@@ -186,13 +189,13 @@ The journey test refuses to run unless the database name contains `test`, and dr
 
 ## API overview
 
-26 queries and 31 mutations. The full schema is in [`schema.gql`](./schema.gql); ready-to-paste examples are in [`docs/examples.graphql`](./docs/examples.graphql).
+28 queries and 31 mutations. The full schema is in [`schema.gql`](./schema.gql); ready-to-paste examples are in [`docs/examples.graphql`](./docs/examples.graphql).
 
 | Module | Queries | Mutations |
 |---|---|---|
 | Member | `getMyProfile`, `getMember`, `getDevelopers`, `getCompanies`, `getAllMembersByAdmin` | `signup`, `login`, `updateMember`, `likeTargetMember`, `updateMemberByAdmin` |
 | Job | `getJob`, `getJobs`, `getCompanyJobs`, `getSavedJobs`, `getVisitedJobs`, `getAllJobsByAdmin` | `createJob`, `updateJob`, `likeTargetJob`, `updateJobByAdmin`, `removeJobByAdmin` |
-| Application | `getApplication`, `getMyApplications`, `getCompanyApplications`, `getApplicationStats` | `applyToJob`, `withdrawApplication`, `updateApplicationStatus` |
+| Application | `getApplication`, `getMyApplications`, `getCompanyApplications`, `getApplicationStats`, `getJobMatch`, `getJobApplicantStats` | `applyToJob`, `withdrawApplication`, `updateApplicationStatus` |
 | Community | `getBoardArticle`, `getBoardArticles`, `getAllBoardArticlesByAdmin`, `getComments` | `createBoardArticle`, `updateBoardArticle`, `likeTargetBoardArticle`, `updateBoardArticleByAdmin`, `removeBoardArticleByAdmin`, `createComment`, `updateComment`, `removeCommentByAdmin` |
 | Social | `getMemberFollowings`, `getMemberFollowers`, `getNotifications` | `subscribe`, `unsubscribe`, `markNotificationRead`, `markAllNotificationsRead` |
 | Other | `health`, `getNotices`, `getNotice`, `getAllNoticesByAdmin` | `createNotice`, `updateNotice`, `removeNotice`, `imageUploader`, `imagesUploader`, `runBatchByAdmin` |

@@ -2,7 +2,7 @@
 
 const MEMBER_FIELDS = `
 	_id memberType memberStatus memberFrozenUntil memberNick memberPhone memberEmail memberFullName memberImage memberDesc memberLocation
-	memberTitle memberSkills memberExperience memberKoreanLevel memberOpenToWork memberNeedsVisa memberGithub memberPortfolio
+	memberTitle memberSkills memberSkillLevels { skill level } memberExperience memberKoreanLevel memberOpenToWork memberNeedsVisa memberGithub memberPortfolio
 	companyName companySize companyWebsite companyIndustry
 	memberJobs memberArticles memberFollowers memberFollowings memberLikes memberViews createdAt
 `;
@@ -36,9 +36,11 @@ export const Q = {
 	companyJobs: `query ($input: CompanyJobsInquiry!) { getCompanyJobs(input: $input) { list { ${JOB_FIELDS} } metaCounter { total } } }`,
 
 	apply: `mutation ($input: ApplicationInput!) { applyToJob(input: $input) { _id applicationStatus } }`,
+	jobMatch: `query ($id: String!) { getJobMatch(jobId: $id) { applicants applied rank candidates score averageScore chance chanceLevel skillScore experienceScore koreanScore visaOk skills { skill mine rivalsWithSkill } rivals { score skillScore skillsKnown } } }`,
+	jobApplicantStats: `query ($id: String!) { getJobApplicantStats(jobId: $id) { applicants averageScore averageSkillScore withAllSkills skills { skill count percent } } }`,
 	myApplications: `query ($input: MyApplicationsInquiry!) { getMyApplications(input: $input) { list { _id applicationStatus coverLetter createdAt updatedAt jobId jobData { _id jobTitle jobLocation jobWorkMode jobSalaryMin jobSalaryMax jobStatus } companyData { _id memberNick companyName memberImage } } metaCounter { total } } }`,
 	withdraw: `mutation ($id: String!) { withdrawApplication(applicationId: $id) { _id applicationStatus } }`,
-	companyApplications: `query ($input: CompanyApplicationsInquiry!) { getCompanyApplications(input: $input) { list { _id applicationStatus coverLetter resumeUrl companyNote createdAt jobId jobData { _id jobTitle } memberData { _id memberNick memberFullName memberImage memberTitle memberSkills memberExperience memberKoreanLevel memberNeedsVisa memberGithub memberPortfolio memberEmail memberPhone } } metaCounter { total } } }`,
+	companyApplications: `query ($input: CompanyApplicationsInquiry!) { getCompanyApplications(input: $input) { list { _id applicationStatus coverLetter resumeUrl companyNote createdAt jobId jobData { _id jobTitle } match { score skillScore experienceScore koreanScore visaOk matchedSkills missingSkills } memberData { _id memberNick memberFullName memberImage memberTitle memberSkills memberSkillLevels { skill level } memberExperience memberKoreanLevel memberNeedsVisa memberGithub memberPortfolio memberEmail memberPhone } } metaCounter { total } } }`,
 	updateApplicationStatus: `mutation ($input: ApplicationStatusUpdate!) { updateApplicationStatus(input: $input) { _id applicationStatus companyNote } }`,
 	applicationStats: `query ($jobId: String) { getApplicationStats(jobId: $jobId) { applicationStatus count } }`,
 

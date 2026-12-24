@@ -45,6 +45,7 @@ export default function TalentPage() {
 				<TextField fullWidth placeholder={t('talent.search')} value={text} onChange={(e) => setText(e.target.value)} sx={{ bgcolor: 'background.paper' }} />
 				<Autocomplete
 					multiple
+					disableCloseOnSelect
 					fullWidth
 					size="small"
 					options={SKILLS}
@@ -83,7 +84,7 @@ export default function TalentPage() {
 									{m.memberKoreanLevel && <Chip size="small" label={koreanLabel(m.memberKoreanLevel)} />}
 									{m.memberNeedsVisa && <Chip size="small" icon={<FlightTakeoffRoundedIcon />} label={t('talent.needsVisa')} variant="outlined" />}
 								</Stack>
-								<Box sx={{ mt: 2 }}><SkillChips skills={m.memberSkills} max={5} /></Box>
+								<Box sx={{ mt: 2 }}><SkillChips skills={m.memberSkills} levels={m.memberSkillLevels} max={5} /></Box>
 							</Card>
 						</Grid>
 					))}

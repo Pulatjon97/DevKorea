@@ -35,6 +35,7 @@ export const availableJobSorts = [
 	'jobDeadline',
 ];
 export const availableApplicationSorts = ['createdAt', 'updatedAt'];
+export const availableCompanyApplicationSorts = [...availableApplicationSorts, 'matchScore'];
 export const availableBoardArticleSorts = ['createdAt', 'updatedAt', 'articleLikes', 'articleViews', 'articleComments'];
 export const availableCommentSorts = ['createdAt', 'updatedAt'];
 export const availableNoticeSorts = ['createdAt', 'updatedAt'];

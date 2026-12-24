@@ -1,4 +1,4 @@
-import { Alert, Autocomplete, Box, Button, Card, Chip, Container, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, Container, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
@@ -7,12 +7,13 @@ import { Q } from '../api/queries';
 import { t } from '../i18n';
 import { useAuth } from '../auth/AuthContext';
 import { MemberAvatar } from '../components/Bits';
-import { COMPANY_SIZES, KOREAN_LEVELS, koreanLabel, label, LOCATIONS, SKILLS } from '../lib/labels';
+import { SkillLevelPicker } from '../components/SkillLevelPicker';
+import { COMPANY_SIZES, KOREAN_LEVELS, koreanLabel, label, LOCATIONS } from '../lib/labels';
 import { useToast } from '../lib/toast';
 import { Member } from '../lib/types';
 
 const FIELDS = [
-	'memberNick', 'memberFullName', 'memberEmail', 'memberPhone', 'memberDesc', 'memberLocation', 'memberImage', 'memberTitle', 'memberSkills',
+	'memberNick', 'memberFullName', 'memberEmail', 'memberPhone', 'memberDesc', 'memberLocation', 'memberImage', 'memberTitle', 'memberSkills', 'memberSkillLevels',
 	'memberExperience', 'memberKoreanLevel', 'memberOpenToWork', 'memberNeedsVisa', 'memberGithub', 'memberPortfolio',
 	'companyName', 'companySize', 'companyWebsite', 'companyIndustry',
 ] as const;
@@ -26,7 +27,7 @@ export default function ProfilePage() {
 	const isCompany = member?.memberType === 'COMPANY';
 
 	useEffect(() => {
-		if (member) setForm(Object.fromEntries(FIELDS.map((f) => [f, member[f] ?? (f === 'memberSkills' ? [] : '')])) as Partial<Member>);
+		if (member) setForm(Object.fromEntries(FIELDS.map((f) => [f, member[f] ?? (f === 'memberSkills' || f === 'memberSkillLevels' ? [] : '')])) as Partial<Member>);
 	}, [member]);
 
 	const set = (key: keyof Member, value: unknown) => setForm((f) => ({ ...f, [key]: value }));
@@ -105,14 +106,10 @@ export default function ProfilePage() {
 							<Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth label={t('profile.fullName')} value={form.memberFullName ?? ''} onChange={text('memberFullName')} /></Grid>
 							<Grid size={{ xs: 12, sm: 6 }}><TextField fullWidth label={t('profile.title')} placeholder={t('profile.titlePlaceholder')} value={form.memberTitle ?? ''} onChange={text('memberTitle')} /></Grid>
 							<Grid size={12}>
-								<Autocomplete
-									multiple
-									options={SKILLS}
-									getOptionLabel={(o: string) => label(o)}
-									value={(form.memberSkills as string[]) ?? []}
-									onChange={(_, v) => set('memberSkills', v.slice(0, 20))}
-									renderInput={(params) => <TextField {...params} label={t('profile.skills')} />}
-									renderTags={(tags, getTagProps) => tags.map((t, i) => <Chip {...getTagProps({ index: i })} key={t} size="small" label={label(t)} />)}
+								<SkillLevelPicker
+									skills={form.memberSkills || []}
+									levels={form.memberSkillLevels || []}
+									onChange={(memberSkills, memberSkillLevels) => setForm((f) => ({ ...f, memberSkills, memberSkillLevels }))}
 								/>
 							</Grid>
 							<Grid size={{ xs: 6, sm: 4 }}><TextField fullWidth type="number" label={t('profile.experience')} value={form.memberExperience ?? 0} onChange={text('memberExperience')} inputProps={{ min: 0, max: 50 }} /></Grid>

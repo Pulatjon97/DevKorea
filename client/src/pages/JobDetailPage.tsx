@@ -17,6 +17,8 @@ import { t, tp } from '../i18n';
 import { ErrorState, MemberAvatar, SkillChips } from '../components/Bits';
 import { AdminBox, JobActions } from '../components/AdminTools';
 import { Comments } from '../components/Comments';
+import { ApplicantStats } from '../components/ApplicantStats';
+import { JobMatchCard } from '../components/JobMatchCard';
 import { daysLeft, displayName, formatDate, koreanLabel, label, salary, timeAgo } from '../lib/labels';
 import { useAsync } from '../lib/useAsync';
 import { useToast } from '../lib/toast';
@@ -189,6 +191,9 @@ export default function JobDetailPage() {
 								</Button>
 							)}
 						</Card>
+
+						{isOwner && <ApplicantStats jobId={job._id} showPeople />}
+						{(open || job.meApplied) && !isOwner && <JobMatchCard job={job} />}
 
 						{company && (
 							<Card sx={{ p: 3 }}>

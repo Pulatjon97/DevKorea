@@ -22,6 +22,11 @@ const MemberSchema = new Schema(
 		/** DEVELOPER profile */
 		memberTitle: { type: String }, // e.g. "Backend Developer"
 		memberSkills: { type: [String], enum: TechStack, default: [] },
+		/** How well they know each skill, 1-100%. A skill without a level counts as 100%. */
+		memberSkillLevels: {
+			type: [{ _id: false, skill: { type: String, enum: TechStack }, level: { type: Number, min: 1, max: 100 } }],
+			default: [],
+		},
 		memberExperience: { type: Number, default: 0 }, // years
 		memberKoreanLevel: { type: String, enum: KoreanLevel, default: KoreanLevel.NONE },
 		memberOpenToWork: { type: Boolean, default: false },
