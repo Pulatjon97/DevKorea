@@ -5,6 +5,7 @@ import { Connection } from 'mongoose';
 import * as express from 'express';
 import { graphqlUploadExpress } from 'graphql-upload';
 import { AppModule } from './app.module';
+import { serveWebsite } from './website';
 import { LoggingInterceptor } from './libs/interceptor/logging.interceptor';
 
 async function bootstrap() {
@@ -18,6 +19,7 @@ async function bootstrap() {
 
 	app.use(graphqlUploadExpress({ maxFileSize: 5_000_000, maxFiles: 10 }));
 	app.use('/uploads', express.static('./uploads'));
+	if (process.env.NODE_ENV === 'production') serveWebsite(app);
 
 	const port = Number(process.env.PORT_API ?? 3010);
 	await app.listen(port);

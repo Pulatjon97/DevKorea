@@ -9,12 +9,12 @@
 # Rules are read from top to bottom. If Render gave the API another address, change it in both places.
 [[redirects]]
   from = "/graphql"
-  to = "https://devkorea-api.onrender.com/graphql"
+  to = "https://devkorea.onrender.com/graphql"
   status = 200
 
 [[redirects]]
   from = "/uploads/*"
-  to = "https://devkorea-api.onrender.com/uploads/:splat"
+  to = "https://devkorea.onrender.com/uploads/:splat"
   status = 200
 
 # React Router: every other address opens the app
